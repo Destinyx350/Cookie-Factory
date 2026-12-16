@@ -43,7 +43,7 @@ B.forEach((b,i)=>TIER_REQ.forEach((req,k)=>UP.push({
   .forEach((r,k)=>UP.push({id:'r'+k,kind:'recipe',cost:5e3*Math.pow(8,k),art:'r'+(k%12),tag:()=>'+5 %',name:r,desc:()=>tr('u_recipe')}));
 [[3,1,'Omas Gartentipps',"Granny's Garden Tips"],[4,3,'Düngerstollen','Fertilizer Shafts'],[5,4,'Rohstoffzufuhr','Raw Material Supply'],[6,5,'Fabrikkredite','Factory Loans'],[7,6,'Spendenkonto','Donation Account'],
  [8,7,'Heiliger Zauber','Holy Magic'],[9,8,'Sternenzauber','Star Magic'],[10,9,'Weltraumproben','Space Samples'],[11,10,'Experimentierkammer','Experiment Chamber'],[12,11,'Zeitschleifen','Time Loops'],[13,12,'Gespiegelte Zeit','Mirrored Time'],[14,13,'Gebrochene Materie','Refracted Matter'],[15,14,'Paralleler Ofen','Parallel Oven'],[16,15,'Multiversum-Glut','Multiverse Embers'],[17,16,'Sternenfall','Starfall'],[18,17,'Ereignishorizont-Träume','Event Horizon Dreams'],[19,18,'Traum vom Anfang','Dream of the Beginning']]
-  .forEach((s,k)=>UP.push({id:'s'+k,kind:'syn',t:s[0],s:s[1],cost:Math.round(B[s[0]].base*600),art:'b'+s[0],tag:()=>'+0,5 %',name:[s[2],s[3]],
+  .forEach((s,k)=>UP.push({id:'s'+k,kind:'syn',t:s[0],s:s[1],cost:Math.round(B[s[0]].base*600),art:'b'+s[0],tag:()=>'+'+(.5).toLocaleString(LOC[LANG])+' %',name:[s[2],s[3]],
     desc:()=>tr('u_syn',{t:tx(B[s[0]].plural),s:tx(B[s[1]].name)})}));
 [['Flinke Finger','Nimble Fingers',1e5,.005],['Fingerspitzengefühl','Fingertip Feel',1e7,.005],['Zauberhände','Magic Hands',1e9,.01],['Meisterfinger','Master Fingers',1e11,.01],['Klickgott','Click God',1e13,.02]]
   .forEach((c,k)=>UP.push({id:'c'+k,kind:'click',cost:c[2],pct:c[3],art:'hand',tag:()=>tr('tag_click'),name:[c[0],c[1]],desc:()=>tr('u_click',{p:(c[3]*100).toLocaleString(LOC[LANG])})}));

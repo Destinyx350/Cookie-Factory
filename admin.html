@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-y/7e51b3BdtZZQhHdFr/S+/jOfGwl8SQR4x5OsQuxSo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-3w6Mh2PavIC7p5gRDZtpeX/uX9pFW05eLPZ6H4WRiKA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -1974,6 +1974,80 @@ html{-webkit-tap-highlight-color:transparent}
 .rvlist small{color:var(--muted)}
 :root[data-look="light"] .rvst{color:#c27c00}
 
+/* ================= V73: Gemeinsame Basis (Tokens, Knöpfe, Leisten, Chips, Karten) ================= */
+/* Spätere V73-Teile benutzen nur diese Namen: Abstände --s1…--s6, Ecken --r-lg/md/sm (aus V47), --shine, --glow-gold,
+   Kurven --ease-out und --ease-pop, Dauern --d-fast und --d-mid. */
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.3,1.5,.5,1);
+  --d-fast:140ms;--d-mid:260ms;
+  --shine:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 54%,rgba(120,60,0,.06) 100%);
+  --glow-gold:0 4px 16px color-mix(in srgb,var(--accent) 34%,transparent)
+}
+:root[data-look="light"]{
+  --shine:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 54%,rgba(120,60,0,.07) 100%);
+  --glow-gold:0 3px 12px color-mix(in srgb,var(--accent) 30%,transparent)
+}
+
+/* Helles Design: Keks-Lila als zweite Farbe, klarere Stufen (Seite → Fläche → Karte), kräftigere Kanten */
+:root[data-look="light"]{
+  --v73-plum:#5b36b3;--v73-plum-ink:#40237f;
+  --panel:#fff8ef;
+  --edge:rgba(70,35,0,.11);--edge-2:rgba(70,35,0,.19);
+  --soft:0 1px 2px rgba(70,35,0,.07),0 10px 30px rgba(70,35,0,.08);
+  --bg:#f5eefe;
+  --bgimg:radial-gradient(900px 520px at 8% -10%,rgba(255,255,255,.9),transparent 60%),radial-gradient(820px 560px at 108% -4%,rgba(150,110,240,.26),transparent 58%),radial-gradient(900px 640px at 50% 118%,rgba(255,190,120,.34),transparent 62%),linear-gradient(180deg,#f3ebff,#fbe9dc 55%,#ffe4c4)
+}
+:root[data-look="light"] :focus-visible{outline-color:var(--v73-plum)}
+
+/* Knöpfe: gleiche Innenabstände und Ecken, Hauptknöpfe mit Glanz */
+.btn{padding:10px var(--s4);border-radius:999px;line-height:1.2}
+.btn.sm{padding:6px var(--s3)}
+.btn,.seg button,.chip,.hint{transition:transform var(--d-fast) var(--ease-out),background-color var(--d-fast),color var(--d-fast),border-color var(--d-fast),box-shadow var(--d-mid) var(--ease-out)}
+:root[data-look] .btn.primary:not(.dis):not([disabled]):not(.armed),:root[data-look] .hint.go,:root[data-look] .tgl[aria-pressed="true"]{background-color:var(--accent);background-image:var(--shine);color:var(--accent-ink);border-color:transparent;box-shadow:var(--glow-gold),inset 0 1px 0 rgba(255,255,255,.3)}
+:root[data-look] .btn.primary:not(.dis):not([disabled]):not(.armed):hover,:root[data-look] .hint.go:hover,:root[data-look] .tgl[aria-pressed="true"]:hover{background-color:color-mix(in srgb,var(--accent) 88%,#fff 12%);background-image:var(--shine)}
+:root[data-look="light"] .btn:hover{background:color-mix(in srgb,var(--panel-3) 80%,#fff 20%)}
+
+/* Auswahl-Leisten: eine Form, die Auswahl in der Akzentfarbe */
+.seg{gap:2px}
+.seg button{padding:6px var(--s3)}
+:root[data-look] .seg{padding:3px}
+:root[data-look] .seg button:not([aria-pressed="true"]):hover{color:var(--fg);background:var(--edge)}
+:root[data-look] .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 3px rgba(0,0,0,.22)}
+:root[data-look="light"] .seg:not(.gseg){background:color-mix(in srgb,var(--v73-plum) 7%,transparent);border-color:color-mix(in srgb,var(--v73-plum) 16%,transparent)}
+:root[data-look="light"] .seg button:not([aria-pressed="true"]){color:#6b4a2c}
+:root[data-look="light"] .seg button[aria-pressed="true"]{box-shadow:0 1px 3px rgba(120,60,0,.25)}
+
+/* Chips: ein Stil für Filter-Chips, Hinweise und Boosts (gleiche Höhe, Kante und Ecke) */
+.chip,.hint{min-height:28px;padding:4px var(--s3);border-radius:999px;font-size:12.5px;line-height:1.2}
+:root[data-look] .chip,:root[data-look] .hint,:root[data-look] .buff,:root[data-look] .qchip{border:1px solid var(--edge-2);background:var(--edge);box-shadow:none;border-radius:999px;font-family:var(--font-body);font-weight:600}
+:root[data-look] .chip{color:var(--muted)}
+:root[data-look] .chip:hover{color:var(--fg);background:var(--edge-2)}
+:root[data-look] .hint{color:var(--fg)}
+:root[data-look] .hint:hover{background:var(--edge-2);transform:none}
+:root[data-look] .chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+:root[data-look="light"] .chip,:root[data-look="light"] .hint,:root[data-look="light"] .buff,:root[data-look="light"] .qchip{background:rgba(255,255,255,.72)}
+:root[data-look="light"] .chip.on{background:var(--accent)}
+:root[data-look="light"] .buff{color:#8a4a00}
+:root[data-look="light"] .buff.ev,:root[data-look="light"] .buff.start,:root[data-look="light"] .buff.vis{color:#11703c}
+:root[data-look="light"] .buff.env{color:#245f9e}
+
+/* Karten: gleiche Ecken und Innenabstände; im hellen Design weiße Karten auf der Fläche */
+:root[data-look] .row,:root[data-look] .wcard,:root[data-look] .order,:root[data-look] .scard,:root[data-look] .icard,:root[data-look] .frc,:root[data-look] .tcard,:root[data-look] .bdg,:root[data-look] .ach,:root[data-look] .trk{border-radius:var(--r-md)}
+.scard,.icard,.bdg,.frc,.ach{padding:var(--s3)}
+.tcard,.trk{padding:var(--s2) var(--s3)}
+:root[data-look="light"] .row,:root[data-look="light"] .wcard,:root[data-look="light"] .order,:root[data-look="light"] .scard,:root[data-look="light"] .icard,:root[data-look="light"] .frc,:root[data-look="light"] .tcard,:root[data-look="light"] .bdg,:root[data-look="light"] .ach,:root[data-look="light"] .trk,:root[data-look="light"] .gochip,:root[data-look="light"] .lbbar{background:#fff;border-color:var(--edge-2);box-shadow:0 1px 2px rgba(70,35,0,.07),0 2px 8px rgba(70,35,0,.04)}
+:root[data-look="light"] .row:hover,:root[data-look="light"] .gochip:hover,:root[data-look="light"] .lbbar:hover{background:#fffaf2}
+:root[data-look="light"] .ico{background:radial-gradient(circle at 50% 30%,#fff,#fdf1e2)}
+
+/* Reiter im hellen Design: dunklere Symbole, Auswahl in Lila */
+:root[data-look="light"] .tab:not([aria-selected="true"]) .tico{opacity:1;filter:saturate(.95) drop-shadow(0 0 .6px rgba(59,34,12,.7))}
+:root[data-look="light"] .tab[aria-selected="true"]{background:color-mix(in srgb,var(--v73-plum) 13%,transparent);color:var(--v73-plum-ink)}
+:root[data-look="light"] .tab{color:#7a5634}
+
+/* Weniger Bewegung: Knöpfe bleiben beim Drücken ruhig */
+@media (prefers-reduced-motion:reduce){.btn,.seg button,.chip,.hint{transition-property:background-color,color,border-color,box-shadow}}
+
 </style>
 
 <div class="wrap">
@@ -2629,7 +2703,7 @@ B.forEach((b,i)=>TIER_REQ.forEach((req,k)=>UP.push({
   .forEach((r,k)=>UP.push({id:'r'+k,kind:'recipe',cost:5e3*Math.pow(8,k),art:'r'+(k%12),tag:()=>'+5 %',name:r,desc:()=>tr('u_recipe')}));
 [[3,1,'Omas Gartentipps',"Granny's Garden Tips"],[4,3,'Düngerstollen','Fertilizer Shafts'],[5,4,'Rohstoffzufuhr','Raw Material Supply'],[6,5,'Fabrikkredite','Factory Loans'],[7,6,'Spendenkonto','Donation Account'],
  [8,7,'Heiliger Zauber','Holy Magic'],[9,8,'Sternenzauber','Star Magic'],[10,9,'Weltraumproben','Space Samples'],[11,10,'Experimentierkammer','Experiment Chamber'],[12,11,'Zeitschleifen','Time Loops'],[13,12,'Gespiegelte Zeit','Mirrored Time'],[14,13,'Gebrochene Materie','Refracted Matter'],[15,14,'Paralleler Ofen','Parallel Oven'],[16,15,'Multiversum-Glut','Multiverse Embers'],[17,16,'Sternenfall','Starfall'],[18,17,'Ereignishorizont-Träume','Event Horizon Dreams'],[19,18,'Traum vom Anfang','Dream of the Beginning']]
-  .forEach((s,k)=>UP.push({id:'s'+k,kind:'syn',t:s[0],s:s[1],cost:Math.round(B[s[0]].base*600),art:'b'+s[0],tag:()=>'+0,5 %',name:[s[2],s[3]],
+  .forEach((s,k)=>UP.push({id:'s'+k,kind:'syn',t:s[0],s:s[1],cost:Math.round(B[s[0]].base*600),art:'b'+s[0],tag:()=>'+'+(.5).toLocaleString(LOC[LANG])+' %',name:[s[2],s[3]],
     desc:()=>tr('u_syn',{t:tx(B[s[0]].plural),s:tx(B[s[1]].name)})}));
 [['Flinke Finger','Nimble Fingers',1e5,.005],['Fingerspitzengefühl','Fingertip Feel',1e7,.005],['Zauberhände','Magic Hands',1e9,.01],['Meisterfinger','Master Fingers',1e11,.01],['Klickgott','Click God',1e13,.02]]
   .forEach((c,k)=>UP.push({id:'c'+k,kind:'click',cost:c[2],pct:c[3],art:'hand',tag:()=>tr('tag_click'),name:[c[0],c[1]],desc:()=>tr('u_click',{p:(c[3]*100).toLocaleString(LOC[LANG])})}));
@@ -2642,7 +2716,7 @@ B.forEach((b,i)=>TIER_REQ.forEach((req,k)=>UP.push({
   const RECN=[['Sachertorten-Kekse','Sacher Torte Cookies'],['Mozartkugel-Kekse','Mozart Ball Cookies'],['Husarenkrapferl','Hussar Cookies'],['Spitzbuben','Jam Rascals'],['Nussbusserl','Nut Kisses'],['Rumkugeln','Rum Balls'],['Anisbögen','Anise Arches'],['Bärentatzen','Bear Paws'],['Schwarz-Weiß-Gebäck','Black and White Cookies'],['Heidesand','Heath Sand Cookies'],['Spekulatius','Speculoos'],['Printen','Printen'],['Elisenlebkuchen','Elisen Gingerbread'],['Kokosmakronen','Coconut Macaroons'],['Haselnusstaler','Hazelnut Coins'],['Mandelhörnchen','Almond Horns'],['Engelsaugen','Angel Eyes'],['Butter-S','Butter S'],['Terrassenkekse','Terrace Cookies'],['Schokocrossies','Choco Crossies'],['Cantuccini','Cantuccini'],['Shortbread','Shortbread'],['Snickerdoodles','Snickerdoodles'],['Macarons','Macarons'],['Madeleines','Madeleines'],['Erdnussbutter-Kekse','Peanut Butter Cookies'],['Ingwerkekse','Ginger Cookies'],['Zitronenherzen','Lemon Hearts'],['Marmorkekse','Marble Cookies'],['Orangentaler','Orange Coins']];
   const c0=5e3*Math.pow(8,17);
   RECN.forEach((r,j)=>UP.push({id:'r'+(18+j),kind:'recipe',cost:c0*Math.pow(4,j+1),art:'r'+((18+j)%12),tag:()=>'+5 %',name:r,desc:()=>tr('u_recipe')}));
-  [[1,0],[2,1],[0,2],[5,3],[6,4],[7,5],[8,6],[9,7],[10,8],[11,9],[12,10],[13,11],[14,12],[15,13],[16,14],[17,15],[18,16],[19,17],[2,5],[4,1]].forEach(([t,s],j)=>UP.push({id:'s'+(17+j),kind:'syn',t,s,cost:Math.round(B[t].base*600),art:'b'+t,tag:()=>'+0,5 %',name:[B[t].name[0]+' & '+B[s].name[0],B[t].name[1]+' & '+B[s].name[1]],desc:()=>tr('u_syn',{t:tx(B[t].plural),s:tx(B[s].name)})}));
+  [[1,0],[2,1],[0,2],[5,3],[6,4],[7,5],[8,6],[9,7],[10,8],[11,9],[12,10],[13,11],[14,12],[15,13],[16,14],[17,15],[18,16],[19,17],[2,5],[4,1]].forEach(([t,s],j)=>UP.push({id:'s'+(17+j),kind:'syn',t,s,cost:Math.round(B[t].base*600),art:'b'+t,tag:()=>'+'+(.5).toLocaleString(LOC[LANG])+' %',name:[B[t].name[0]+' & '+B[s].name[0],B[t].name[1]+' & '+B[s].name[1]],desc:()=>tr('u_syn',{t:tx(B[t].plural),s:tx(B[s].name)})}));
   [[1e15,.03],[1e17,.04],[1e19,.05]].forEach(([c,p],j)=>UP.push({id:'c'+(5+j),kind:'click',cost:c,pct:p,art:'hand',tag:()=>tr('tag_click'),name:[['Klick-Sturm','Click Storm'],['Klick-Orkan','Click Hurricane'],['Klick-Urknall','Click Big Bang']][j],desc:()=>tr('u_click',{p:(p*100).toLocaleString(LOC[LANG])})}));
   const G=(id,cat,cost,art,tag,name,d,e,x)=>UP.push(Object.assign({id,kind:'gen',cat,cost,art,tag:()=>tag,name,desc:()=>tx(d),e},x||{}));
   G('co1','click',1e6,'hand','Combo',['Combo-Training','Combo Training'],['Die Klick-Combo geht bis ×4.','The click combo goes up to ×4.'],{comboCap:1});

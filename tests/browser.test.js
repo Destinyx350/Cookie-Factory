@@ -841,12 +841,13 @@ module.exports = async function browserTests(url) {
     check(!(await v.isVisible('#startOv')) && !(await v.isVisible('#nameOv')) && (await text(v, '#plName')).length >= 2, 'a first visit goes straight into the game: no start screen, no name window, the bakery already has a name');
     await firstPlay(v, 'Vibe Bakery');
     await v.addStyleTag({ content: '#introOv,#tutBox{display:none!important}' });
-    const ck = await v.locator('#cookie').boundingBox();
-    for (let k = 0; k < 25; k++) { await v.touchscreen.tap(ck.x + ck.width / 2, ck.y + ck.height / 2); await v.waitForTimeout(80); }
+    // the first-steps coach scrolls the wanted building into view on phones, so find the cookie again before every tap
+    const tapCookie = async () => { const c = await v.evaluate(() => { const e = document.getElementById('cookie'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }); await v.touchscreen.tap(c.x, c.y); };
+    for (let k = 0; k < 25; k++) { await tapCookie(); await v.waitForTimeout(80); }
     check(await v.evaluate(() => window.__vib.length > 0), 'phones vibrate on taps and achievements');
     await settings(v, 'snd'); await v.uncheck('#vibChk'); await v.click('#setClose');
     await v.evaluate(() => { window.__vib = []; });
-    for (let k = 0; k < 3; k++) { await v.touchscreen.tap(ck.x + ck.width / 2, ck.y + ck.height / 2); await v.waitForTimeout(90); }
+    for (let k = 0; k < 3; k++) { await tapCookie(); await v.waitForTimeout(90); }
     check(await v.evaluate(() => window.__vib.length === 0), 'vibration can be turned off');
     await v.evaluate(() => { const r = document.querySelector('#buildList .row.can'); if (r) r.click(); });
     await v.waitForTimeout(300);
@@ -941,6 +942,48 @@ module.exports = async function browserTests(url) {
     await settings(ap2, 'admin'); await ap2.waitForTimeout(300);
     check(await ap2.isVisible('#admLockF'), 'v72: copying the public hash from admin.html does not unlock the admin panel');
     await actx.close();
+  }
+
+  // 5p. UI refresh (v73): shared tokens, buttons, segments and chips in both looks
+  {
+    const uiSave = { name: 'Token Bakery', b: [40, 30, 20, 12, 6, 3, 1], cookies: 2.5e8, run: 1e9, all: 1e9, clicks: 900, gold: 6, opt: { lang: 'en', start: false, look: 'dark', news: 999 }, tut: { i: 15, hide: 1 }, ret: { n: 3, a: '', s: '' } };
+    const uctx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
+    await uctx.route(LB + '/**', handle); await uctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await uctx.addInitScript(s => { try { if (!localStorage.getItem('keksfabrik-save-v1')) localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, uiSave);
+    const up = await uctx.newPage(); up.on('pageerror', e => errors.push('v73: ' + e.message));
+    up.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73: ' + m.text()); });
+    await up.goto(url); await up.waitForTimeout(800);
+    await up.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+    await up.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }));
+    // the look the page shows: tokens, the shine on primary buttons, and the accent colour as the browser resolves it
+    const ui = () => up.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+      const probe = document.createElement('i'); probe.style.backgroundColor = 'var(--accent)'; document.body.appendChild(probe);
+      const accent = getComputedStyle(probe).backgroundColor; probe.remove();
+      const prim = [...document.querySelectorAll('.btn.primary')].find(b => !b.disabled && !b.classList.contains('dis') && !b.classList.contains('armed'));
+      const segs = [...document.querySelectorAll('#amountSeg [aria-pressed="true"], #lookSeg [aria-pressed="true"], #upSort [aria-pressed="true"]')].map(b => getComputedStyle(b).backgroundColor);
+      return { look: document.documentElement.dataset.look, dMid: v('--d-mid'), dFast: v('--d-fast'), pop: v('--ease-pop'), out: v('--ease-out'), s4: v('--s4'), s6: v('--s6'), shine: v('--shine'), glow: v('--glow-gold'),
+        primImg: prim ? getComputedStyle(prim).backgroundImage : 'no button', accent, segs };
+    });
+    for (const look of ['dark', 'light']) {
+      if (look === 'light') { await up.click('#setBtn'); await up.click('#setSeg [data-sp=disp]'); await up.click('#lookSeg [data-look=light]'); await up.click('#setClose'); await up.waitForTimeout(300); }
+      const u = await ui();
+      check(u.look === look && u.dMid === '260ms' && u.dFast === '140ms' && /cubic-bezier/.test(u.pop) && /cubic-bezier/.test(u.out) && u.s4 === '16px' && u.s6 === '32px' && u.shine && u.glow, 'v73: shared tokens exist in the ' + look + ' look', u);
+      check(u.primImg !== 'none' && u.primImg !== 'no button', 'v73: primary buttons have a shine in the ' + look + ' look', u.primImg);
+      check(u.segs.length >= 2 && u.segs.every(c => c === u.accent), 'v73: selected segments use the accent in the ' + look + ' look', { accent: u.accent, segs: u.segs });
+    }
+    // English upgrade tags use the English number format (+0.5 %, not +0,5 %)
+    await up.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await up.waitForTimeout(400);
+    const tags = await up.evaluate(() => [...document.querySelectorAll('#upList .row')].filter(r => /^s\d+$/.test(r.dataset.id)).map(r => r.querySelector('.tag').textContent));
+    check(tags.length > 0 && tags.every(t => /^\+0\.5\s?%$/.test(t)), 'v73: English upgrade tags use a decimal point', tags);
+    // phone sideways, light look: still no sideways scrolling
+    await up.setViewportSize({ width: 844, height: 390 }); await up.waitForTimeout(300);
+    for (const tab of ['build', 'up', 'ach']) {
+      await up.evaluate(t => document.querySelector('.tab[data-tab="' + t + '"]').click(), tab); await up.waitForTimeout(250);
+      const over = await up.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      check(over <= 1, 'v73: no sideways scrolling at 844×390 in the light look (' + tab + ')', over);
+    }
+    await uctx.close();
   }
 
   // 6. Layout: nothing sticks out sideways on a phone
