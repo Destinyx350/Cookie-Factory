@@ -69,7 +69,7 @@
 
 - [ ] **Step 1: Failing test** `v73: shared tokens exist in both looks` – for dark and light: `getComputedStyle(document.documentElement).getPropertyValue('--d-mid').trim() === '260ms'` and `--ease-pop` non-empty; primary buttons (`.btn.primary`) have a `background-image` that is not `none`.
 - [ ] **Step 2:** Run `cd tests && node run.js browser` → that check fails.
-- [ ] **Step 3:** Write the file: tokens, unified paddings and corners for `.btn`, `.seg`, pills and chips, shine on `.btn.primary` and gold buttons, consistent card padding; light-look overrides under the existing light selector.
+- [ ] **Step 3:** Write the file: tokens, unified paddings and corners for `.btn`, `.seg`, pills and chips, shine on `.btn.primary` and gold buttons, consistent card padding; light-look overrides under the existing light selector. From the audit (`docs/superpowers/specs/2026-12-16-ui-audit.md`, items 4 and 6): one chip style; the selected segment uses `--accent`, not white/near-black; the light look gets purple accents and clearer surface steps (cards vs panel) and darker tab icons. Also fix the English "+0,5 %" upgrade tag (`src/js/05-daten.js:46`) to use the language's number format. Extra test `v73: selected segments use the accent` (computed background of `.seg [aria-pressed="true"]` equals `--accent` in both looks).
 - [ ] **Step 4:** Build, run the browser tests → the new check and the phone "no sideways scrolling" checks pass.
 - [ ] **Step 5:** Commit.
 
@@ -85,7 +85,7 @@
 
 - [ ] **Step 1: Failing test** `v73: the stage is tidy` – on desktop and phone, the chips between the counter and the cookie (`#stage .pill, .tag` lines: weather, boosts, quality, rating) take at most 2 rows (sum of distinct `offsetTop` values ≤ 2) and the top bar fits in one row on phone (`#hdr` height ≤ 64 px).
 - [ ] **Step 2:** Run → fails today (3 rows on desktop).
-- [ ] **Step 3:** Group the stage chips into one wrapping row with smaller pills, give the counter more room, quieter "per second" line, tidy header icon buttons (same size, spacing tokens). Follow the audit items for this area.
+- [ ] **Step 3:** Group the stage chips into one wrapping row with smaller pills, give the counter more room, quieter "per second" line, tidy header icon buttons (same size, spacing tokens). From the audit (items 2, 3, 5, 10): the tab bar fits or scrolls with a visible fade hint on phone and tablet (no tab silently cut off), one badge style, a clear active tab; hint chips sit below the tabs, not above; on phone upright a smaller cookie area so the first building is visible on the first screen, plus a compact sticky counter (`#v73Mini`, cookies and per second) once the counter scrolls out of view; sideways phone header shows the bakery name; toasts don't cover the bottom tab bar. Extra tests: `v73: phone shows a building on the first screen` (first `#buildList .row` top < 844 after load on phone, without scrolling the store) and `v73: every tab is reachable` (each visible `.tab` is inside the tab bar's scroll area: `scrollWidth > clientWidth` implies `.tabs` has class `scrolls`).
 - [ ] **Step 4:** Build, run browser tests → pass.
 - [ ] **Step 5:** Commit.
 
@@ -143,7 +143,7 @@
   - `v73: the tab underline follows the open tab` – after selecting Upgrades, `#tabInk` overlaps the Upgrades tab horizontally.
   - `v73: no transform animation on the store` – `getComputedStyle(document.querySelector('.store')).animationName === 'none'` during and after a tab switch.
 - [ ] **Step 2:** Run → fail.
-- [ ] **Step 3:** Implement; unlock pop on new upgrade rows and achievements (`popShine`), confetti on reward windows (Task 7).
+- [ ] **Step 3:** Implement; unlock pop on new upgrade rows and achievements (`popShine`), confetti on reward windows (Task 7). Audit bugs (item 9): `shake()` in `src/js/12-oberflaeche.js` must shake `.stage`, never `.wrap`; `animOk()` and the existing `reduced` flag honour `prefers-reduced-motion` by default (the default `motion` option keeps the system setting unless the player chose "on" explicitly; listen for changes). Unify durations/easings of existing animations onto the Task 3 tokens where touched. Extra test `v73: shake never moves the wrap` (after triggering an ascension, `getAnimations()` on `.wrap` is empty).
 - [ ] **Step 4:** Build, run the full suite (`cd tests && bash setup-db.sh && node run.js`) → all pass.
 - [ ] **Step 5:** Commit.
 
