@@ -1069,6 +1069,107 @@ module.exports = async function browserTests(url) {
       check(!(await dp.isVisible('#v73Mini')), 'v73: the mini counter is only for phones held upright (' + dev + ')');
       await dctx.close();
     }
+    // building cards (v73 task 5): one main number, details on demand, a real buy button, compact controls, long text fits
+    {
+      const cardSave = Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }) });
+      const cardCtx = async opts => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, cardSave);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 cards: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 cards: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv,.toasts{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(400);
+        return { ctx, p };
+      };
+      const card = (p, i) => p.evaluate(i => {
+        const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0;
+        const r = document.querySelector('#buildList .row[data-i="' + i + '"]'), st = r.querySelector('.st'), inf = r.querySelector('.binf'), pr = r.querySelector('.price');
+        return { mains: [...r.querySelectorAll('.main')].filter(vis).length, main: (r.querySelector('.main') || {}).textContent || '', st: vis(st), stText: vis(st) ? st.innerText : '',
+          fl: vis(r.querySelector('.fl')), bar: vis(r.querySelector('.msbar')), open: r.dataset.open || '', h: Math.round(r.getBoundingClientRect().height),
+          own: r.querySelector('.own').textContent, inf: !!inf && inf.tagName === 'BUTTON' && vis(inf), exp: inf ? inf.getAttribute('aria-expanded') : null, label: inf ? inf.getAttribute('aria-label') : '',
+          price: pr.tagName, priceBg: getComputedStyle(pr).backgroundColor };
+      }, i);
+      const { ctx: pctx, p: cp } = await cardCtx(PHONE);
+      let c1 = await card(cp, 1);
+      check(c1.mains === 1 && /^\+\S+ per second$/.test(c1.main) && !c1.st && !c1.fl && c1.bar && c1.h <= 96, 'v73: building cards show one main number (+X per second), the details and flavor are hidden, the milestone bar stays', c1);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      const c2 = await card(cp, 1);
+      check(c2.open === '1' && c2.st && /Payback/.test(c2.stText) && /Milestone/.test(c2.stText) && c2.exp === 'true' && c2.own === c1.own && /details/i.test(c2.label), 'v73: details stay reachable (the info button opens payback and milestone and buys nothing)', c2);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      c1 = await card(cp, 1);
+      check(c1.open === '' && !c1.st && c1.exp === 'false', 'v73: a second tap on the info button closes the details', c1);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      await cp.tap('#buildList .row[data-i="1"] .st'); await cp.waitForTimeout(250);
+      const c3 = await card(cp, 1);
+      check(c3.open === '' && !c3.st && c3.own === c1.own, 'v73: tapping the open details closes them and buys nothing', c3);
+      await cp.focus('#buildList .row[data-i="1"] .binf'); await cp.keyboard.press('Enter'); await cp.waitForTimeout(250);
+      const ck = await card(cp, 1);
+      check(ck.open === '1' && ck.st && ck.own === c1.own, 'v73: the info button works with the keyboard', ck);
+      await cp.keyboard.press('Enter'); await cp.waitForTimeout(150);
+      // the price is a real buy button: affordable and too expensive look different, tapping it buys
+      const pb = await cp.evaluate(() => {
+        const rs = [...document.querySelectorAll('#buildList .row:not([hidden]):not(.locked)')], can = rs.find(r => r.classList.contains('can')), no = rs.find(r => !r.classList.contains('can'));
+        const st = r => r && { tag: r.querySelector('.price').tagName, bg: getComputedStyle(r.querySelector('.price')).backgroundColor, fg: getComputedStyle(r.querySelector('.price')).color };
+        return { can: st(can), no: st(no), canI: can ? can.dataset.i : null };
+      });
+      check(pb.can && pb.no && pb.can.tag === 'BUTTON' && pb.can.bg !== pb.no.bg && pb.can.fg !== pb.no.fg, 'v73: the price reads as a buy button, affordable and too expensive look different', pb);
+      const own0 = await cp.evaluate(i => document.querySelector('#buildList .row[data-i="' + i + '"] .own').textContent, pb.canI);
+      await cp.tap('#buildList .row[data-i="' + pb.canI + '"] .price'); await cp.waitForTimeout(300);
+      const own1 = await cp.evaluate(i => document.querySelector('#buildList .row[data-i="' + i + '"] .own').textContent, pb.canI);
+      check(+own1 > +own0, 'v73: tapping the buy button buys the building', { own0, own1 });
+      // controls: amount, list/grid and best buy in at most two rows on a phone; the automation % behind a small button
+      const ctl = () => cp.evaluate(() => {
+        const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+        const box = document.querySelector('.bctl'), tg = document.getElementById('budTg');
+        return { h: box ? Math.round(box.getBoundingClientRect().height) : 999, amt: vis(document.getElementById('amountSeg')), bv: vis(document.getElementById('bviewSeg')), best: vis(document.getElementById('bestBtn')),
+          bud: vis(document.querySelector('[data-pane="build"] .seg.bud')), tg: vis(tg), exp: tg && tg.getAttribute('aria-expanded'), tgl: tg ? (tg.getAttribute('aria-label') || '') + ' ' + tg.textContent : '' };
+      });
+      let cc = await ctl();
+      check(cc.amt && cc.bv && cc.best && cc.tg && !cc.bud && cc.exp === 'false' && cc.h <= 96 && /Automation/.test(cc.tgl), 'v73: the build controls are compact on a phone (automation % behind a button)', cc);
+      await cp.tap('#budTg'); await cp.waitForTimeout(200);
+      cc = await ctl();
+      await cp.tap('[data-pane="build"] .seg.bud [data-bud="10"]'); await cp.waitForTimeout(200);
+      const bud = await cp.evaluate(() => document.querySelector('[data-pane="build"] .seg.bud [data-bud="10"]').getAttribute('aria-pressed') + ' ' + document.getElementById('budTg').textContent);
+      check(cc.bud && cc.exp === 'true' && /^true .*10\s?%/.test(bud), 'v73: the automation button shows the % switch, and it still works', { cc, bud });
+      // grid view keeps working: price visible, details hidden
+      await cp.tap('#bviewSeg [data-bv=grid]'); await cp.waitForTimeout(250);
+      const g = await card(cp, 1);
+      check(await cp.evaluate(() => document.getElementById('buildList').classList.contains('bgrid')) && !g.st && g.price === 'BUTTON', 'v73: the grid view still works with the new cards', g);
+      await cp.tap('#bviewSeg [data-bv=list]'); await cp.waitForTimeout(200);
+      // very long names and huge prices wrap or shrink inside the card (phone upright and sideways, German)
+      const fits = () => cp.evaluate(() => {
+        const r = document.querySelector('#buildList .row[data-i="1"]');
+        r.querySelector('.nmt').textContent = 'Teigfinger-Meisterklasse-Großbäckereimaschinenhalle'; r.querySelector('.pv').textContent = '1,23 Quattuordezillionen';
+        r.querySelector('.main').textContent = '+456,78 Quattuordezillionen pro Sekunde'; r.querySelector('.pq').textContent = 'in über 1 Jahr';
+        const rr = r.getBoundingClientRect(), pr = r.querySelector('.price').getBoundingClientRect(), out = [];
+        // everything inside the card; the name and main line end before the price; the price text fits its button
+        r.querySelectorAll('.ico, .info, .nmt, .own, .main, .binf, .price, .pv, .pq').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < rr.left - 1 || b.right > rr.right + 1 || b.top < rr.top - 1 || b.bottom > rr.bottom + 1)) out.push(e.className); });
+        r.querySelectorAll('.nmt, .own, .main, .binf, .msl').forEach(e => { [...e.getClientRects()].forEach(b => { if (b.width && b.right > pr.left + 1 && b.left < pr.right - 1 && b.bottom > pr.top + 1 && b.top < pr.bottom - 1) out.push(e.className + ' under the price'); }); });
+        r.querySelectorAll('.price, .pv, .pq').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push(e.className + ' overflows'); });
+        return { out, inView: rr.right <= innerWidth + 1, over: document.documentElement.scrollWidth - innerWidth };
+      });
+      for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+        await cp.setViewportSize(vp); await cp.waitForTimeout(300);
+        const f = await fits();
+        check(!f.out.length && f.inView && f.over <= 1, 'v73: a very long name and a huge price stay inside the card at ' + vp.width + '×' + vp.height, f);
+      }
+      await pctx.close();
+      // desktop: the details show on hover as a card on top, so the list doesn't jump
+      const { ctx: dctx2, p: dp2 } = await cardCtx({ viewport: { width: 1280, height: 820 } });
+      const d0 = await card(dp2, 2);
+      const dInf = await dp2.evaluate(() => { const b = document.querySelector('#buildList .row[data-i="2"] .binf'); return !!b && b.getClientRects().length > 0; });
+      await dp2.hover('#buildList .row[data-i="2"] .main'); await dp2.waitForTimeout(600);
+      const d1 = await card(dp2, 2), y3 = await dp2.evaluate(() => document.querySelector('#buildList .row[data-i="3"]').getBoundingClientRect().top);
+      await dp2.mouse.move(5, 5); await dp2.waitForTimeout(500);
+      const d2 = await card(dp2, 2), y3b = await dp2.evaluate(() => document.querySelector('#buildList .row[data-i="3"]').getBoundingClientRect().top);
+      check(!d0.st && d1.st && /Payback/.test(d1.stText) && d1.h === d0.h && Math.abs(y3 - y3b) < 1 && !d2.st && !dInf, 'v73: on desktop the details show on hover without moving the list', { d0, d1, d2, y3, y3b, dInf });
+      const dc = await dp2.evaluate(() => Math.round(document.querySelector('.bctl').getBoundingClientRect().height));
+      check(dc <= 52, 'v73: the build controls fit in one row on desktop', dc);
+      await dctx2.close();
+    }
+    // end of the building card checks
   }
 
   // 6. Layout: nothing sticks out sideways on a phone

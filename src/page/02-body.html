@@ -53,6 +53,7 @@
 
       <div class="pane" data-pane="build" role="tabpanel">
         <div id="tutBox"></div>
+        <div class="bctl">
         <div class="amount">
           <span data-i18n="amount"></span>
           <div class="seg" id="amountSeg">
@@ -64,8 +65,12 @@
         </div>
         <div class="qol">
           <button type="button" class="btn sm primary" id="bestBtn"></button>
-          <span class="budlab small"></span>
-          <div class="seg bud"><button type="button" data-bud="10" aria-pressed="false">10 %</button><button type="button" data-bud="25" aria-pressed="false">25 %</button><button type="button" data-bud="50" aria-pressed="true">50 %</button><button type="button" data-bud="100" aria-pressed="false">100 %</button></div>
+          <button type="button" class="btn sm budtg" id="budTg" aria-expanded="false" aria-controls="budBox"></button>
+          <div class="budbox" id="budBox" hidden>
+            <span class="budlab small"></span>
+            <div class="seg bud"><button type="button" data-bud="10" aria-pressed="false">10 %</button><button type="button" data-bud="25" aria-pressed="false">25 %</button><button type="button" data-bud="50" aria-pressed="true">50 %</button><button type="button" data-bud="100" aria-pressed="false">100 %</button></div>
+          </div>
+        </div>
         </div>
         <details class="fold" id="factFold" style="margin-bottom:12px"><summary class="wt" id="factHead"></summary><div class="fact" id="factView"></div></details>
         <div class="list" id="buildList"></div>

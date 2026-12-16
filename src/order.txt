@@ -10,6 +10,7 @@ src/css/07-online-v40-v45.css
 src/css/08-clean-v47-v48.css
 src/css/09-v73-basis.css
 src/css/10-v73-kopf.css
+src/css/11-v73-karten.css
 src/page/02-body.html
 src/js/01-start.js
 src/js/02-sprache.js

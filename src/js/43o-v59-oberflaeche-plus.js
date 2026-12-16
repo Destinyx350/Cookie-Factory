@@ -44,13 +44,20 @@ function tabCfgSetup(){
 
 /* ---------- Gebäude-Karten: Meilenstein-Balken und Raster-Ansicht ---------- */
 const BVK='keksfabrik-bview';
+/* V73: Der Balken sitzt unter der Hauptzahl in der Info-Spalte, mit „noch N“ daneben; der volle Meilenstein-Text kommt in die Details (Rückgabewert). */
 function bldMs(r,i){
-  if(!r.ms){r.ms=document.createElement('span');r.ms.className='msbar';r.ms.setAttribute('aria-hidden','true');r.ms.innerHTML='<i></i>';r.el.appendChild(r.ms);r.msi=r.ms.firstChild;}
+  if(!r.ms){
+    r.msl=document.createElement('span');r.msl.className='msl';r.msl.setAttribute('aria-hidden','true');
+    r.msl.innerHTML='<span class="msbar"><i></i></span><span class="msn"></span>';
+    (r.info||r.el).insertBefore(r.msl,r.info?r.info.querySelector('.bdet'):null);
+    r.ms=r.msl.firstChild;r.msi=r.ms.firstChild;r.msn=r.msl.lastChild;
+  }
   const own=S.b[i]||0,next=MS.find(m=>m>own),prev=MS.filter(m=>m<=own).pop()||0;
   const w=next?Math.max(0,Math.min(1,(own-prev)/(next-prev))):1,ws=(w*100).toFixed(1)+'%';
   if(r.msi.style.width!==ws) r.msi.style.width=ws;
-  r.ms.classList.toggle('done',!next);r.ms.hidden=own<=0;
-  if(own>0) r.st.textContent+=' · '+tt('Meilenstein ','Milestone ')+msCount(i)+'/'+MS.length+(next?' → '+next+' ('+tt('noch ','')+(next-own)+tt('',' to go')+')':' ✓');
+  r.ms.classList.toggle('done',!next);r.msl.hidden=own<=0;
+  {const t=next?tt('noch ','')+(next-own)+tt('',' to go'):'✓';if(r.msn.textContent!==t) r.msn.textContent=t;}
+  return own>0?tt('Meilenstein ','Milestone ')+msCount(i)+'/'+MS.length+(next?' → '+next+' ('+tt('noch ','')+(next-own)+tt('',' to go')+')':' ✓'):'';
 }
 function bviewSet(v){
   const g=v==='grid';els.buildList.classList.toggle('bgrid',g);
