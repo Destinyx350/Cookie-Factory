@@ -4,6 +4,9 @@
    Code von index.html), und in admin.html erscheinen sie unter der passenden Version mit dem Etikett „Admin“.
    Neue Admin-Änderungen: hier unter der Versionsnummer eintragen, [Deutsch, Englisch]. */
 const NEWS_ADM={
+  72:[['Neue Admin-Freischaltung: Gemerkt wird nicht mehr der öffentliche Hash, sondern ein Schlüssel aus deinem Passwort. Gib das Panel-Passwort einmal neu ein.','New admin unlock: the browser now keeps a key made from your password instead of the public hash. Enter the panel password once more.'],
+      ['admin.html lässt sich nicht mehr in einem fremden Rahmen öffnen.','admin.html can no longer be opened inside someone else’s frame.'],
+      ['Server-Teil 22 (docs/safety-v22.sql): markierte Spielstände (verändert oder mit Admin-Panel) senden keine Punkte, Geschenke oder Club-Gewinne mehr; Geschenke werden gegen den Konto-Spielstand geprüft; Codes einmal pro Konto, höchstens 3 pro Gerät, 10 Versuche pro Stunde.','Server part 22 (docs/safety-v22.sql): flagged saves (changed or admin-used) send no scores, gifts or club gains; gifts are checked against the account save; codes once per account, at most 3 per device, 10 tries an hour.']],
   69:[['Neue Karte „⏱️ Spielzeit“ im Server-Tab: Minuten pro Spieler und Tag, Sitzungslänge, erster Tag vor und ab Version 68, nach Herkunft (braucht docs/playtime-v21.sql).','New “⏱️ Play time” card in the Server tab: minutes per player per day, session length, first day before and from version 68, by source (needs docs/playtime-v21.sql).'],
       ['„Neuigkeiten“ ist jetzt getrennt: Admin-Änderungen siehst nur du hier, Spieler sehen nur ihre eigenen.','“What’s New” is split now: only you see admin changes here, players only see theirs.'],
       ['Die Schritte „Speicher behalten“ und „abgelehnt“ zeigen, ob Browser den Spielstand dauerhaft speichern.','The journey steps “keep” and “nokeep” show whether browsers agree to keep saves.']],

@@ -198,7 +198,7 @@ function histSetup(){
 }
 
 /* ---------- Willkommen zurück: hochzählen, nacheinander einblenden, alles einsammeln ---------- */
-function awayReadyExp(){return (S.w&&S.w.exp&&S.w.exp.slots||[]).map((s,i)=>s&&Date.now()>=s.end?i:-1).filter(i=>i>=0);}
+function awayReadyExp(){return (S.w&&S.w.exp&&S.w.exp.slots||[]).map((s,i)=>s&&tNow()>=s.end?i:-1).filter(i=>i>=0);}
 function awayPlus(r){
   const body=$id('awayBody');if(!body) return;
   const g=body.querySelector('.awhero b');if(g&&r&&r.gain>0) countUp(g,r.gain,1200,'+');

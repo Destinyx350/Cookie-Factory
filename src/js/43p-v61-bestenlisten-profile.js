@@ -5,11 +5,11 @@ var v61Ready=false;
 function sanRR(o){
   if(!o||typeof o!=='object') return null;
   const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
-  return {t:n(o.t,Date.now()),a:Math.max(0,Math.floor(n(o.a,0))),f:Math.floor(n(o.f,0)),w:typeof o.w==='string'?o.w.slice(0,10):''};
+  return {t:n(o.t,tNow()),a:Math.max(0,Math.floor(n(o.a,0))),f:Math.floor(n(o.f,0)),w:typeof o.w==='string'?o.w.slice(0,10):''};
 }
 function rrTick(){
-  if(!S.rr||S.rr.a!==S.asc) S.rr={t:Date.now(),a:S.asc,f:S.run>=1e6?-1:0,w:''};   // a run that is already under way doesn't count
-  if(S.rr.f===0&&S.run>=1e9){S.rr.f=Math.max(1,Math.round((Date.now()-S.rr.t)/1000));S.rr.w=lbWeekId(new Date());}
+  if(!S.rr||S.rr.a!==S.asc) S.rr={t:tNow(),a:S.asc,f:S.run>=1e6?-1:0,w:''};   // a run that is already under way doesn't count
+  if(S.rr.f===0&&S.run>=1e9){S.rr.f=Math.max(1,Math.round((tNow()-S.rr.t)/1000));S.rr.w=lbWeekId(new Date());}
 }
 const rrFast=()=>S.rr&&S.rr.f>0&&S.rr.w===lbWeekId(new Date())?S.rr.f:null;
 

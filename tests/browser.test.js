@@ -1,7 +1,7 @@
 // Browser tests: the real game in Chromium, on desktop and phone, talking to the test database.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { pool, handle, check, rpc, ADMIN_PASS, LB, ROOT } = require('./lib');
+const { pool, handle, check, rpc, ADMIN_PASS, LB, ROOT, ADM_TEST_TOK } = require('./lib');
 const ADM_HASH = /ADM_HASH='([0-9a-f]+)'/.exec(fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8'))[1];
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
@@ -33,7 +33,7 @@ module.exports = async function browserTests(url) {
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     // no welcome chests on the long-running test devices (their once-a-day card would pop up mid-test; the v68 block tests them)
     await ctx.addInitScript(() => { try { if (!localStorage.getItem('keksfabrik-chests')) localStorage.setItem('keksfabrik-chests', '3'); } catch (e) {} });
-    if (admin) await ctx.addInitScript(h => { try { sessionStorage.setItem('keksfabrik-admin', h); if (!sessionStorage.getItem('keksfabrik-admsec')) sessionStorage.setItem('keksfabrik-admsec', JSON.stringify({ mod: 'all', srv: 'all' })); } catch (e) {} }, ADM_HASH);
+    if (admin) await ctx.addInitScript(h => { try { sessionStorage.setItem('keksfabrik-admin', h); if (!sessionStorage.getItem('keksfabrik-admsec')) sessionStorage.setItem('keksfabrik-admsec', JSON.stringify({ mod: 'all', srv: 'all' })); } catch (e) {} }, ADM_TEST_TOK);
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(name + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push(name + ': ' + m.text()); });
@@ -53,6 +53,8 @@ module.exports = async function browserTests(url) {
   };
   const goals = p => p.evaluate(() => document.querySelector('[data-tab="ach"]').click());
   const text = async (p, sel) => ((await p.textContent(sel).catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+  // Waits until fn() is true in the page. (page.waitForFunction evaluates text as code, which the game's CSP blocks since v72.)
+  const waitTrue = async (p, fn, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.evaluate(fn).catch(() => false)) return true; await p.waitForTimeout(150); } return false; };
   const ping = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
   // 1. Accounts on two devices
@@ -384,9 +386,10 @@ module.exports = async function browserTests(url) {
     await w.addStyleTag({ content: '#introOv{display:none!important}' });
     const ck = await w.locator('#cookie').boundingBox();
     for (let i = 0; i < 10; i++) { await w.mouse.click(ck.x + ck.width / 2, ck.y + ck.height / 2); await w.waitForTimeout(70); }
-    await w.waitForTimeout(1800);
-    check(/2 \/ /.test(await text(w, '#tutBox .tk')) && await w.evaluate(() => { const r = document.querySelector('#buildList .row.coachrow[data-i="0"]'); return !!r && /Buy/.test(r.dataset.ct || ''); }), 'v68: 10 clicks finish the first step by itself, and an arrow points at the first building');
-    await w.click('#buildList .row[data-i="0"]'); await w.waitForTimeout(1800);
+    await waitTrue(w, () => / 2 \/ /.test(document.querySelector('#tutBox .tk').textContent) && !!document.querySelector('#buildList .row.coachrow[data-i="0"][data-ct]'));
+    check(/2 \/ /.test(await text(w, '#tutBox .tk')) && await w.evaluate(() => { const r = document.querySelector('#buildList .row.coachrow[data-i="0"]'); return !!r && /Buy/.test(r.dataset.ct || ''); }), 'v68: 10 clicks finish the first step by itself, and an arrow points at the first building',
+      await w.evaluate(c => { const e = document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2); return { tk: (document.querySelector('#tutBox .tk') || {}).textContent, at: e && (e.id || e.className), ov: [...document.querySelectorAll('.overlay:not([hidden])')].map(o => o.id), coach: document.documentElement.dataset.coach, label: (document.querySelector('.coach') || {}).textContent }; }, ck));
+    await w.click('#buildList .row[data-i="0"]'); await waitTrue(w, () => / 3 \/ /.test(document.querySelector('#tutBox .tk').textContent));
     check(/3 \/ /.test(await text(w, '#tutBox .tk')), 'v68: buying it finishes the second step by itself too');
     check(await w.isVisible('#retChip') && !(await w.evaluate(() => document.getElementById('retChip').classList.contains('ready'))), 'v68: a 🎁 welcome chest countdown shows at the top');
     await w.click('#retChip'); await w.waitForTimeout(400);
@@ -732,11 +735,11 @@ module.exports = async function browserTests(url) {
   await settings(d, 'admin'); await d.click('#admGrp [data-ag=online]'); await d.click('#admSeg [data-ap="srv"]');
   await d.waitForSelector('.dchart', { timeout: 10000 }).catch(() => {});
   check(await d.locator('#admSrv .dchart:not([data-src])').count() === 4 && /Live dashboard/.test(await text(d, '#admSrv')) && /Devices/.test(await text(d, '#admSrv')), 'the Server tab shows the live dashboard with 4 charts');
-  await d.waitForFunction(() => !!document.querySelector('#admSrv .ftable tbody tr'), null, { timeout: 8000 }).catch(() => {});
+  await waitTrue(d, () => !!document.querySelector('#admSrv .ftable tbody tr'), 8000);
   check(/New players/.test(await text(d, '#admSrv')) && await d.locator('#admSrv .ftable tbody tr').count() === 10 && /Version 68 and later/.test(await text(d, '#admSrv .ftable')), 'v68: the Server tab shows the new-player funnel before and after version 68');
   await d.click('#admSrv [data-fun="s:web"]'); await d.waitForTimeout(800);
   check(await d.evaluate(() => document.querySelector('#admSrv [data-fun="s:web"]').getAttribute('aria-pressed') === 'true'), 'v68: the funnel can be filtered by source');
-  await d.waitForFunction(() => /Per player per day/.test(document.getElementById('admSrv').textContent), null, { timeout: 8000 }).catch(() => {});
+  await waitTrue(d, () => /Per player per day/.test(document.getElementById('admSrv').textContent), 8000);
   check(/Play time/.test(await text(d, '#admSrv')) && /Per player per day/.test(await text(d, '#admSrv')) && /First day of new players/.test(await text(d, '#admSrv')), 'v69: the Server tab shows play time from the minute pings');
   await d.evaluate(() => document.getElementById('newsBtn').click()); await d.waitForTimeout(400);
   check(await d.locator('#newsBody .ntag.k-adm').count() >= 20 && /Play time/.test(await text(d, '#newsBody')) && /New admin panel/.test(await text(d, '#newsBody')), 'v69: admin.html shows the admin changes in What\'s New, marked Admin');
@@ -820,7 +823,7 @@ module.exports = async function browserTests(url) {
   check(await a.evaluate(() => !document.getElementById('clubOv').dataset.rt), 'closing the club disconnects the live signal');
   await settings(d, 'admin'); await d.click('#admGrp [data-ag=online]'); await d.click('#admSeg [data-ap="srv"]');
   await d.waitForSelector('[data-hlth]', { timeout: 10000 }).catch(() => {});
-  check(/Server health/.test(await text(d, '#admSrv')) && /Server parts 1–21 installed/.test(await text(d, '#admSrv')) && /Live chat on/.test(await text(d, '#admSrv')), 'the Server tab shows server health with all 21 parts');
+  check(/Server health/.test(await text(d, '#admSrv')) && /Server parts 1–22 installed/.test(await text(d, '#admSrv')) && /Live chat on/.test(await text(d, '#admSrv')), 'the Server tab shows server health with all 21 parts');
   await d.click('#setClose');
 
   // 5m. Tab bar, building cards, transitions, bakery start screen, vibration, history, welcome back (v59)
@@ -894,6 +897,50 @@ module.exports = async function browserTests(url) {
     const secs = (Date.now() - t0) / 1000, n = (await clicks()) - c0;
     check(n > 0 && n <= 20 * (Math.ceil(secs) + 1) && (secs > 3 || n < 80), 'clicks are limited to 20 a second', { n, secs });
     await k.context().close();
+  }
+
+  // 5o. Fair play fixes from the cheat tests (v72)
+  {
+    for (const f of ['index.html', 'admin.html']) {
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), csp = /script-src ([^;"]*)/.exec(h)[1];
+      check(!/unsafe-inline/.test(csp) && (csp.match(/'sha256-/g) || []).length === 2, 'v72: ' + f + ' only allows its own inline scripts (by hash)', csp.slice(0, 80));
+    }
+    const fctx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
+    await fctx.route(LB + '/**', handle); await fctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await fctx.addInitScript(s => { try { if (!localStorage.getItem('keksfabrik-save-v1')) localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); } catch (e) {} },
+      { name: 'Fair Bakery', b: [10, 5], cookies: 1e12, run: 1e13, all: 1e13, clicks: 10, gold: 0, opt: { lang: 'en', start: false }, tut: { i: 9, hide: 1 } });
+    const fp = await fctx.newPage(); fp.on('pageerror', e => errors.push('v72: ' + e.message));
+    fp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v72: ' + m.text()); });
+    await fp.goto(url); await fp.waitForTimeout(800);
+    await fp.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+    await fp.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }));
+    // Space and Enter: same limit as the mouse, and scripted key presses don't count
+    const clicks = async () => { await goals(fp); await fp.click('button[data-g="stats"]'); await fp.waitForTimeout(400); const t = await text(fp, '[data-l="s_clicks"]'); await fp.evaluate(() => { document.querySelector('.tab[data-tab="build"]').click(); if (document.activeElement) document.activeElement.blur(); }); return +t.replace(/\D/g, '') || 0; };
+    const c0 = await clicks();
+    await fp.evaluate(() => { for (let i = 0; i < 30; i++) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); });
+    const c1 = await clicks();
+    check(c1 === c0, 'v72: Space presses made by a script don\'t bake', { c0, c1 });
+    const t0 = Date.now();
+    for (let i = 0; i < 70; i++) await fp.keyboard.press('Space');
+    const secs = (Date.now() - t0) / 1000, n = (await clicks()) - c1;
+    check(n > 0 && n <= 20 * (Math.ceil(secs) + 1) && (secs > 3 || n < 70), 'v72: Space baking is limited to 20 a second like clicks', { n, secs });
+    // buy, then ascend: undo must not refund into the new run
+    await fp.locator('#buildList .row').first().click(); await fp.waitForTimeout(300);
+    const undoBefore = await fp.isVisible('#undoBtn');
+    await fp.evaluate(() => { const b = document.getElementById('ascBtn'); b.disabled = false; b.click(); b.click(); });
+    await fp.waitForTimeout(1200);
+    check(undoBefore && !(await fp.isVisible('#undoBtn')), 'v72: ascending ends the undo window', undoBefore);
+    await fctx.close();
+    // the public ADM_HASH no longer unlocks the admin panel
+    const actx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
+    await actx.route(LB + '/**', handle); await actx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await actx.addInitScript(h => { try { sessionStorage.setItem('keksfabrik-admin', h); localStorage.setItem('keksfabrik-chests', '3'); } catch (e) {} }, ADM_HASH);
+    const ap2 = await actx.newPage(); ap2.on('pageerror', e => errors.push('v72 admin: ' + e.message));
+    await ap2.goto(url + 'admin.html'); await firstPlay(ap2, ''); await ap2.addStyleTag({ content: '#introOv{display:none!important}' });
+    await ap2.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }));
+    await settings(ap2, 'admin'); await ap2.waitForTimeout(300);
+    check(await ap2.isVisible('#admLockF'), 'v72: copying the public hash from admin.html does not unlock the admin panel');
+    await actx.close();
   }
 
   // 6. Layout: nothing sticks out sideways on a phone

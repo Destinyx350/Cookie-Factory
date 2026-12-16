@@ -61,7 +61,7 @@ Cookie Factory is a free idle game you play right in your browser, on desktop or
 | 🔄 **Instant updates** | New versions load right away, and a notice at the top lets you update while playing. |
 | 📣 **Share button** | Show your friends how many cookies your bakery has baked. Shared links show a preview card. |
 | 🏆 **Leaderboard** | Tap the trophy at the top (or open the **Goals** tab), join with your account and see your rank under your username (creating an account joins automatically). Extra boards for most clicks, golden cookies, ascensions and the fastest billion this week. With an account, your spot follows you to every device. **This week** and **This month** boards give the top 3 gems, star crumbs and cookies. Updates every minute. |
-| 🛡️ **Anti-cheat and safety** | Saves are sealed: a save changed outside the game (browser tools or edited files) is flagged, the leaderboard rejects scores that grow too fast, and the server flags account saves that jump unrealistically. Flagged saves and saves that used the admin panel can't join the leaderboard. A word filter, a report button in club chat and per-device limits keep things friendly. |
+| 🛡️ **Anti-cheat and safety** | Saves are sealed: a save changed outside the game (browser tools or edited files) is flagged, the leaderboard rejects scores that grow too fast, and the server flags account saves that jump unrealistically. Flagged saves and saves that used the admin panel can't join the leaderboard or send gifts and club gains. Timers follow the server clock, gifts are checked against your saved game, and clicks (mouse, touch or keyboard) are limited to a human pace. A word filter, a report button in club chat and per-device limits keep things friendly. |
 | 🔒 **Separate admin version** | Players get the game without any admin code. The owner uses a separate admin version that needs a password, and the online tools have a second password with a lockout after wrong tries and optional two-step sign-in. Moderators get their own logins that can only handle reports and mutes. The admin starts on a To-do tab with everything that waits, has one card per player (all names, leaderboard, club, devices, warnings, bans and history), warns players with strikes (warning → 24 h → 7 days → forever) or uses one-tap ban presets, and can moderate reports, find players, mute, ban accounts (for a while or for good, with the reason shown to the player, who can appeal), rename, send messages and gifts, switch features on and off, run maintenance mode, see statistics and an admin log, start new leaderboard seasons, download backups (made automatically every week), read crash reports and player feedback, see how far new players get (day 2 and day 7 return rates), compare each week with the one before, get push alerts for new reports, appeals, feedback, crashes and suspicious saves, plan events and announcements (once or every week), see how full the database is, follow a live dashboard with charts, see how far new players get before and after each update (by version and by website, app or itch.io), see how long people play (minutes per day, session length, first day by version), get an automatic weekly report with to-dos every Monday, and see server health (installed server parts, server jobs, alarms for stuck push messages, crash spikes and a full database, plus an uptime check every 30 minutes). Old data is cleaned up automatically and an encrypted copy of the weekly backup is kept outside Supabase. |
 | 💬 **Feedback and privacy** | Send bug reports and ideas from Settings → Game. The [privacy info](https://destinyx350.github.io/Cookie-Factory/privacy.html) explains what the game stores. |
 | 🇩🇪 🇬🇧 **Two languages** | Switch between German and English at any time. |
@@ -107,7 +107,7 @@ Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Comp
 - 🔄 **Sofortige Updates**: neue Versionen kommen gleich an, oben erscheint ein Hinweis zum Aktualisieren
 - 📣 **Teilen-Knopf**: zeig deinen Freunden, wie viele Kekse du gebacken hast
 - 🏆 **Bestenliste**: tippe oben auf den Pokal (oder öffne den Tab **Ziele**) und mach mit deinem Konto mit, unter deinem Benutzernamen (mit einem neuen Konto bist du automatisch dabei); eigene Listen für Klicks, Goldkekse, Aufstiege und die schnellste Milliarde der Woche; Wochen- und Monatspreise für die Top 3, Updates jede Minute
-- 🛡️ **Schutz gegen Schummeln**: versiegelte Spielstände, die Bestenliste lehnt zu schnell wachsende Punkte ab, und der Server meldet unrealistische Sprünge in Konto-Spielständen; dazu Wortfilter, Melde-Knopf im Club-Chat und Limits pro Gerät
+- 🛡️ **Schutz gegen Schummeln**: versiegelte Spielstände, die Bestenliste lehnt zu schnell wachsende Punkte ab, und der Server meldet unrealistische Sprünge in Konto-Spielständen; Zeit-Timer folgen der Server-Uhr, Geschenke werden gegen den gespeicherten Spielstand geprüft, Klicks (auch per Tastatur) haben ein menschliches Tempo; dazu Wortfilter, Melde-Knopf im Club-Chat und Limits pro Gerät
 - 🔒 **Eigene Admin-Version** (das Spiel für Spieler enthält keinen Admin-Code) mit Passwort, eigenem Server-Passwort und Zwei-Schritt-Anmeldung für die Online-Werkzeuge, dazu Moderatoren-Zugänge, ein Tab „Zu erledigen“, eine Karte pro Spieler mit Verlauf, Verwarnungen mit Stufen und Sperr-Vorlagen: Meldungen, Spielersuche, Stummschalten, Sperren mit Einspruch, Wochenbericht, Spieler-Feedback, Push-Alarme, Nachrichten, Schalter, Wartungsmodus, Statistik, Protokoll, Saisons, Absturzberichte, geplante Events und Ankündigungen, Live-Dashboard mit Diagrammen, Wochenbericht jeden Montag, Server-Gesundheit mit Alarmen und Uptime-Check, verdächtige Spielstände, Datenbank-Füllstand, automatisches Aufräumen und verschlüsselte Backups außerhalb von Supabase, Spieler-Weg und wie weit neue Spieler vor und nach einem Update kommen (nach Version und Herkunft), Spielzeit (Minuten pro Tag, Sitzungslänge, erster Tag nach Version) und eigene Admin-Neuigkeiten
 - 🇩🇪 🇬🇧 **Deutsch und Englisch**
 
@@ -117,19 +117,21 @@ Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Comp
 
 ## 📝 What's new · Neuigkeiten
 
-### Version 71
-- **New trailer and screenshots:** a smoother trailer that shows customer reviews, the welcome chest and the world, plus fresh screenshots.
-- **Fixed:** opening a reward (like a chest) could flash a negative number for a moment.
-
-Also new since version 70: customers review your bakery from 1 to 5 stars, and a good rating gives up to +5% production.
+### Version 72
+- **Fairer for everyone:** we tested the game for cheat tricks on purpose and closed the holes. Honest players won't notice a thing.
+- Undo only works within the same run, and baking with Space or Enter is limited to 20 a second like clicks.
+- Only the profit from selling stocks counts as baked cookies.
+- Expeditions, the lab, eggs, the garden and welcome chests follow the server time, so setting your device clock ahead no longer helps.
+- Gifts can only come from what your saved game has, gift codes count once per account, and wrong passwords from someone else's device no longer lock you out.
 
 <details>
 <summary>Deutsch</summary>
 
-- **Neuer Trailer und neue Bilder:** ein flüssigerer Trailer mit Kundenbewertungen, der Willkommens-Truhe und der Welt, dazu neue Screenshots.
-- **Behoben:** beim Öffnen einer Belohnung (zum Beispiel einer Truhe) konnte kurz eine negative Zahl erscheinen.
-
-Außerdem neu seit Version 70: Kunden bewerten deine Bäckerei mit 1 bis 5 Sternen, und eine gute Bewertung gibt bis zu +5 % Produktion.
+- **Fairer für alle:** Wir haben das Spiel gezielt auf Schummel-Tricks getestet und die Lücken geschlossen. Ehrliche Spieler merken davon nichts.
+- Rückgängig gilt nur noch im selben Durchlauf, und Backen mit Leertaste oder Enter zählt wie Klicks höchstens 20-mal pro Sekunde.
+- Beim Verkauf von Aktien zählt nur der Gewinn als gebackene Kekse.
+- Expeditionen, Labor, Eier, Garten und Willkommens-Truhen richten sich nach der Server-Zeit; die Geräte-Uhr vorzustellen bringt nichts mehr.
+- Geschenke gehen nur aus dem gespeicherten Spielstand, Geschenk-Codes zählen einmal pro Konto, und falsche Passwörter von fremden Geräten sperren dich nicht mehr aus.
 
 </details>
 

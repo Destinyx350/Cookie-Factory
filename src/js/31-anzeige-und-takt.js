@@ -61,6 +61,7 @@ document.addEventListener('keydown',e=>{
   if((e.key!==' '&&e.key!=='Enter')||e.repeat) return;
   if((e.target!==document.body&&e.target!==document.documentElement)||!els.newsOv.hidden||!els.setOv.hidden||awayOpen||!!document.querySelector('.overlay:not([hidden]),#startOv:not([hidden])')||!document.getElementById('ntfOv').hidden||!document.getElementById('visOv').hidden) return;
   e.preventDefault();
+  if(!clickOk(e)) return;   /* V72: gleiche Grenze wie Maus und Finger */
   const r=els.cookie.getBoundingClientRect();
   doClick(r.left+r.width/2+rand(-30,30),r.top+r.height/2+rand(-30,30));
 });

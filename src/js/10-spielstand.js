@@ -7,12 +7,13 @@ function sanitize(o){
   const s=fresh();
   if(!o||typeof o!=='object') return s;
   const seal=sealState(o);
-  const num=(v,d)=>(typeof v==='number'&&isFinite(v)&&v>=0)?v:(d||0);
+  /* V72: Obergrenze 1e300, damit riesige Werte nicht zu Unendlich/NaN überlaufen */
+  const num=(v,d)=>(typeof v==='number'&&isFinite(v)&&v>=0)?Math.min(v,1e300):(d||0);
   s.cookies=num(o.cookies);s.run=num(o.run);s.all=Math.max(num(o.all),s.run);
   s.clicks=Math.floor(num(o.clicks));s.gold=Math.floor(num(o.gold));s.cb=num(o.cb);s.clv=Math.max(0,Math.min(10,Math.floor(num(o.clv))));
   s.chips=Math.floor(num(o.chips));s.asc=Math.floor(num(o.asc));
   s.t=num(o.t,Date.now());
-  if(Array.isArray(o.b)) B.forEach((_,i)=>{s.b[i]=Math.floor(num(o.b[i]));});
+  if(Array.isArray(o.b)) B.forEach((_,i)=>{s.b[i]=Math.min(1e6,Math.floor(num(o.b[i])));});
   if(o.up&&typeof o.up==='object') UP.forEach(u=>{if(o.up[u.id]) s.up[u.id]=1;});
   if(o.ach&&typeof o.ach==='object') A.forEach(a=>{if(o.ach[a.id]) s.ach[a.id]=1;});
   if(o.tree&&typeof o.tree==='object') TREE.forEach(n=>{if(o.tree[n.id]) s.tree[n.id]=1;});

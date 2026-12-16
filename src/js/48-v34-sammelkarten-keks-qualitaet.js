@@ -152,7 +152,7 @@ if(hadSave){
       awayRep.cb={g,mins};if(typeof kfTrackStep==='function') kfTrackStep('comeback');
     }
     /* V67: später mit der Server-Zeit prüfen, ob die Geräte-Uhr vorging */
-    if(v67Ready) clkNote(gap,gain,cap,cbG,cbC);
+    if(v67Ready) clkNote(gap,gain+Math.max(0,frp||0),cap,cbG,cbC);
   }
 }
 checkDay(true);

@@ -30,6 +30,7 @@ $id('codeForm').addEventListener('submit',async e=>{
       if(/already used/.test(m)){bad(tt('Diesen Code hast du schon eingelöst.','You already redeemed this code.'));return;}
       if(/expired/.test(m)){bad(tt('Dieser Code ist abgelaufen.','This code has expired.'));return;}
       if(/used up/.test(m)){bad(tt('Dieser Code wurde schon zu oft eingelöst.','This code has been used up.'));return;}
+      if(/too many requests/.test(m)){bad(tt('Zu viele Versuche von diesem Gerät. Versuch es in einer Stunde nochmal.','Too many tries from this device. Try again in an hour.'));return;}
       if(!/unknown code/.test(m)&&!lbMissing(x)){bad(tt('Keine Verbindung. Versuch es gleich nochmal.','No connection. Try again in a moment.'));return;}}
   }
   if(!k){codeFails++;if(codeFails>=8){codeFails=0;codeWait=Date.now()+60000;}bad(tt('Diesen Code gibt es nicht. Prüfe die Schreibweise.','That code doesn’t exist. Check the spelling.'));return;}
