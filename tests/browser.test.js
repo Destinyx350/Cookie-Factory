@@ -984,6 +984,83 @@ module.exports = async function browserTests(url) {
       check(over <= 1, 'v73: no sideways scrolling at 844×390 in the light look (' + tab + ')', over);
     }
     await uctx.close();
+
+    // header and cookie area: the chips under the counter, the top bar, the tab bar and the sticky mini counter
+    const rvL = [0, 1, 2].map(i => [Date.now() - i * 6e4, 4 + (i % 2), 'mid' + i, i, [0, 1]]);
+    const stageM = p => p.evaluate(() => {
+      const vis = e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      const chips = [...document.querySelectorAll('#stage .kps, #qChip, #rvChip, #buffs > *')].filter(vis);
+      const tb = document.querySelector('.tabs'), tbr = tb.getBoundingClientRect(), shown = [...tb.querySelectorAll('.tab')].filter(vis);
+      const row = document.querySelector('#buildList .row'), bar = document.querySelector('.tabbar').getBoundingClientRect();
+      const to = document.querySelector('.toasts'), tor = to.getBoundingClientRect();
+      return { chips: chips.map(e => e.id || e.className), rows: new Set(chips.map(e => e.offsetTop)).size, hdr: document.querySelector('header.top').getBoundingClientRect().height,
+        row1: row ? row.getBoundingClientRect().top : 9999, sw: tb.scrollWidth, cw: tb.clientWidth, scrolls: tb.classList.contains('scrolls'), tabs: shown.length,
+        inBar: shown.every(t => { const r = t.getBoundingClientRect(); return r.top >= tbr.top - 1 && r.bottom <= tbr.bottom + 1; }),
+        barTop: bar.top, barFixed: getComputedStyle(document.querySelector('.tabbar')).position === 'fixed', toastBottom: tor.bottom - parseFloat(getComputedStyle(to).paddingBottom),
+        name: vis(document.getElementById('plName')), over: document.documentElement.scrollWidth - innerWidth, scrollY: scrollY };
+    });
+    const tabEnds = p => p.evaluate(async () => {
+      const tb = document.querySelector('.tabs'), shown = [...tb.querySelectorAll('.tab')].filter(t => !t.hidden && t.getClientRects().length);
+      const last = shown.reduce((a, t) => (t.getBoundingClientRect().left > a.getBoundingClientRect().left ? t : a));
+      last.click(); await new Promise(r => setTimeout(r, 700));
+      const r = last.getBoundingClientRect(), br = tb.getBoundingClientRect();
+      const ok = r.left >= br.left - 1 && r.right <= br.right + 1;
+      document.querySelector('.tab[data-tab="build"]').click(); await new Promise(r => setTimeout(r, 400));
+      return { ok, tab: last.dataset.tab, r: [r.left, r.right], br: [br.left, br.right] };
+    });
+    const sctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE));
+    await sctx.route(LB + '/**', handle); await sctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await sctx.addInitScript(s => { try { if (!localStorage.getItem('keksfabrik-save-v1')) localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }), rv: { l: rvL, nx: 300, kp: 0, ck: 0, gd: 0, b5: 1 } }));
+    const sp = await sctx.newPage(); sp.on('pageerror', e => errors.push('v73 phone: ' + e.message));
+    sp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 phone: ' + m.text()); });
+    await sp.goto(url); await sp.waitForTimeout(900);
+    await sp.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+    await sp.evaluate(() => { document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }); window.scrollTo(0, 0); }); await sp.waitForTimeout(500);
+    let sm = await stageM(sp);
+    check(sm.chips.includes('rvChip') && sm.chips.includes('qChip') && sm.rows <= 2, 'v73: the stage is tidy on a phone (the chips under the counter take at most 2 rows)', sm);
+    check(sm.hdr <= 64, 'v73: the top bar fits in one row on a phone', sm.hdr);
+    check(sm.scrollY === 0 && sm.row1 < 844, 'v73: phone shows a building on the first screen', sm);
+    check(sm.tabs >= 6 && sm.inBar && (sm.sw <= sm.cw + 1 || sm.scrolls), 'v73: every tab is reachable on a phone (one row, the bar scrolls with a fade when it is too wide)', sm);
+    check(sm.barFixed && sm.toastBottom <= sm.barTop + 1, 'v73: messages stay above the phone tab bar', sm);
+    const te = await tabEnds(sp);
+    check(te.ok, 'v73: choosing the last tab on a phone scrolls it fully into view', te);
+    // the mini counter appears once the big counter has scrolled away, with the same numbers
+    await sp.evaluate(() => window.scrollTo(0, 0)); await sp.waitForTimeout(500);
+    check(!(await sp.isVisible('#v73Mini')), 'v73: no mini counter while the big counter is on screen');
+    await sp.evaluate(() => document.querySelector('#buildList .row:nth-child(4)').scrollIntoView({ block: 'center' }));
+    const miniOn = await waitTrue(sp, () => { const m = document.getElementById('v73Mini'); return !!m && getComputedStyle(m).visibility === 'visible' && +getComputedStyle(m).opacity > .9; }, 3000);
+    const mt = await sp.evaluate(() => ({ mini: document.getElementById('v73Mini').textContent, count: document.getElementById('count').textContent, kps: document.getElementById('kps').textContent }));
+    check(miniOn && mt.mini.includes(mt.count) && mt.mini.includes(mt.kps), 'v73: the sticky mini counter shows cookies and per second once the counter scrolls away', mt);
+    await sp.evaluate(() => window.scrollTo(0, 0));
+    check(await waitTrue(sp, () => getComputedStyle(document.getElementById('v73Mini')).visibility === 'hidden', 3000), 'v73: the mini counter hides again at the top');
+    // light look on a phone: still tidy
+    await sp.evaluate(() => { document.querySelector('#setBtn').click(); document.querySelector('#setSeg [data-sp=disp]').click(); document.querySelector('#lookSeg [data-look=light]').click(); document.querySelector('#setClose').click(); });
+    await sp.waitForTimeout(400); sm = await stageM(sp);
+    check(sm.rows <= 2 && sm.hdr <= 64 && sm.over <= 1, 'v73: the phone stage and top bar are tidy in the light look too', sm);
+    // phone sideways: the bakery name is in the top bar, the tabs stay in one row
+    await sp.setViewportSize({ width: 844, height: 390 }); await sp.waitForTimeout(500);
+    sm = await stageM(sp);
+    check(sm.name && sm.hdr <= 56 && sm.over <= 1, 'v73: the sideways phone top bar shows the bakery name', sm);
+    check(sm.inBar && (sm.sw <= sm.cw + 1 || sm.scrolls), 'v73: every tab is reachable on a sideways phone', sm);
+    await sctx.close();
+    // desktop and tablet: tidy stage, tabs that fit or scroll with a fade, no mini counter
+    for (const [dev, opts] of [['desktop', { viewport: { width: 1280, height: 820 } }], ['tablet', { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }]]) {
+      const dctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+      await dctx.route(LB + '/**', handle); await dctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      await dctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, Object.assign({}, uiSave, { rv: { l: rvL, nx: 300, kp: 0, ck: 0, gd: 0, b5: 1 } }));
+      const dp = await dctx.newPage(); dp.on('pageerror', e => errors.push('v73 ' + dev + ': ' + e.message));
+      await dp.goto(url); await dp.waitForTimeout(900);
+      await dp.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+      await dp.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await dp.waitForTimeout(500);
+      const dm = await stageM(dp);
+      check(dm.chips.includes('rvChip') && dm.rows <= 2, 'v73: the stage is tidy on ' + dev + ' (the chips under the counter take at most 2 rows)', dm);
+      check(dm.tabs >= 6 && dm.inBar && (dm.sw <= dm.cw + 1 || dm.scrolls), 'v73: every tab is reachable on ' + dev, dm);
+      const de = await tabEnds(dp);
+      check(de.ok, 'v73: the last tab on ' + dev + ' can be seen fully', de);
+      await dp.evaluate(() => window.scrollTo(0, 2000)); await dp.waitForTimeout(500);
+      check(!(await dp.isVisible('#v73Mini')), 'v73: the mini counter is only for phones held upright (' + dev + ')');
+      await dctx.close();
+    }
   }
 
   // 6. Layout: nothing sticks out sideways on a phone

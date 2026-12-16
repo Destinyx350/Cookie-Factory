@@ -22,9 +22,10 @@
       <div class="stage-in">
         <div class="count" id="count">0</div>
         <div class="unit" data-i18n="cookies"></div>
-        <div class="kps"><span data-i18n="per_sec"></span> <span id="kps">0</span></div><div class="qchip" id="qChip" hidden></div>
+        <div class="kps"><span data-i18n="per_sec"></span> <span id="kps">0</span></div>
+        <div class="stchips" id="stChips"><div class="qchip" id="qChip" hidden></div><div class="buffs" id="buffs"></div></div>
         <div class="wxfx" id="wxfx" aria-hidden="true"></div>
-        <div class="buffs" id="buffs"></div><div class="gevbar" id="gevBar" hidden></div>
+        <div class="gevbar" id="gevBar" hidden></div>
         <div class="combo" id="combo" hidden><b id="comboT"></b><span class="cbar"><i id="comboW"></i></span></div>
         <div class="cookie-stage" id="cookieStage">
           <button type="button" class="cookie" id="cookie" data-aria="aria_cookie"></button>
@@ -39,8 +40,7 @@
     </section>
 
     <section class="store">
-      <div class="hints" id="hints" hidden></div>
-      <div class="tabs" role="tablist">
+      <div class="tabbar"><div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="build" aria-selected="true"><span data-i18n="tab_build"></span></button>
         <button class="tab" role="tab" data-tab="up" aria-selected="false" tabindex="-1"><span data-i18n="tab_up"></span><span class="badge" id="upBadge" hidden>0</span></button>
         <button class="tab" role="tab" data-tab="work" aria-selected="false" tabindex="-1"><span data-i18n="tab_work"></span></button>
@@ -49,7 +49,8 @@
         <button class="tab" role="tab" data-tab="ach" aria-selected="false" tabindex="-1"><span data-i18n="tab_ach"></span><i class="dot" id="gDot" hidden></i></button>
         <button class="tab" role="tab" data-tab="shop" aria-selected="false" tabindex="-1"><span data-i18n="tab_shop"></span><i class="dot" id="shDot" hidden></i></button>
         <button class="tab" role="tab" data-tab="asc" aria-selected="false" tabindex="-1"><span data-i18n="tab_asc"></span><span class="badge" id="ascBadge" hidden>0</span></button>
-      </div>
+      </div></div>
+      <div class="hints" id="hints" hidden></div>
 
       <div class="pane" data-pane="build" role="tabpanel">
         <div id="tutBox"></div>
