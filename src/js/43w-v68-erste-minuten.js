@@ -61,7 +61,8 @@ const RET_GIFT=[{gem:10,min:20},{gem:15,egg:1,min:30},{gem:20,star:1,min:45}];
 const RET_DEV='keksfabrik-chests';   /* pro Gerät höchstens 3 Truhen, auch über mehrere Spielstände */
 const retDev=()=>Math.max(0,+lsGet(RET_DEV)||0);
 const retToday=()=>dayKey(tNow());
-const retTrust=()=>!lbOn()||(v67Ready&&(clkOk||clkMiss))||v68Sess>=20;
+/* V72: Truhen nur mit bestätigter Server-Zeit (vorher reichten eine gesperrte Zeit-Abfrage oder 20 Sekunden) */
+const retTrust=()=>!lbOn()||(v67Ready&&clkOk);
 function retReady(){const R=S.ret;return !!(R&&R.a&&R.n<3&&retToday()>R.a&&retTrust());}
 function retText(g){
   const p=[g.gem+' '+tt('Edelsteine','gems')];

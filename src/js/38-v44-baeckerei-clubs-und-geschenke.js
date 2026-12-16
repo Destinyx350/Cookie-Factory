@@ -20,6 +20,7 @@ function clubErrTxt(x){
     [/invalid message/,'Nachrichten haben 1–200 Zeichen.','Messages have 1–200 characters.'],[/player not found/,'Diesen Spieler gibt es nicht. Achte auf den Benutzernamen des Kontos.','No player with that name. Use their account username.'],
     [/cannot gift yourself/,'Du kannst dir nicht selbst etwas schenken.','You can’t send a gift to yourself.'],[/daily gift limit/,'Du hast heute schon 10 Geschenke verschickt.','You already sent 10 gifts today.'],
     [/daily (gem|star) limit/,'So viel kannst du heute nicht mehr verschenken.','You can’t give that much more today.'],[/receiver limit/,'Dieser Spieler hat heute schon genug Geschenke bekommen.','That player already got enough gifts today.'],
+    [/not enough in your saved/,'So viel ist in deinem gespeicherten Spielstand nicht. Speichere und versuch es gleich nochmal.','Your saved game doesn’t have that many. Save and try again in a moment.'],[/save your game first/,'Speichere zuerst deinen Spielstand im Konto.','Save your game to your account first.'],[/save not allowed/,'Dieser Spielstand wurde außerhalb des Spiels verändert oder mit dem Admin-Panel bearbeitet.','This save was changed outside the game or with the admin panel.'],
     [/invalid (amount|gift)/,'Ungültige Menge.','Invalid amount.'],[/blocked word/,'Das enthält ein Wort, das nicht erlaubt ist.','That contains a word that isn’t allowed.'],[/muted/,'Du bist gerade stummgeschaltet.','You’re muted right now.'],
     [/chat is off/,'Der Club-Chat ist gerade ausgeschaltet.','Club chat is turned off right now.'],[/gifts are off/,'Geschenke sind gerade ausgeschaltet.','Gifts are turned off right now.'],[/clubs are off/,'Clubs sind gerade ausgeschaltet.','Clubs are turned off right now.'],
     [/too many requests/,'Zu viele Versuche von diesem Gerät. Versuch es später nochmal.','Too many tries from this device. Try again later.'],[/account too new/,'Geschenke gehen erst, wenn dein Konto einen Tag alt ist.','Gifts unlock once your account is a day old.'],
@@ -223,6 +224,7 @@ $id('clubOv').addEventListener('submit',async e=>{
     if(err){clubMsg=err;clubMsgOk=false;clubArm={k:'',t:0};clubRender();return;}
     if(!clubArmed('gift')){clubArm={k:'gift',t:Date.now()};clubRender();return;}
     clubArm={k:'',t:0};
+    await accUpload(false);   /* V72: der Server prüft den Vorrat im zuletzt gespeicherten Konto-Spielstand */
     const r=await clubCall('gift_send',{p_to:to,p_kind:kind,p_amount:n,p_note:String(d.note||'').trim()});
     if(r){
       if(kind==='stars') S.w.star.n=Math.max(0,S.w.star.n-n);else S.w.mat.gem=Math.max(0,S.w.mat.gem-n);

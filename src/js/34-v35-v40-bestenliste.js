@@ -39,6 +39,8 @@ function lbCapped(){
 async function lbSubmit(force){
   if(!lbOn()||!S.lb.on||!lbMyName()||lbCheat()) return;
   if(!force&&Date.now()-(S.lb.t||0)<LB_EVERY) return;
+  /* V72: Solange die Uhr-Prüfung nach einer Pause offen ist (Server-Zeit noch unbekannt), nichts automatisch senden */
+  if(!force&&S.ck&&!(v67Ready&&clkOk)) return;
   if(!S.lb.id){S.lb.id=lbUUID();save();}
   const sc=lbCapped(),prev=S.lb.ls||0;
   /* V64: mit Konto schickt das Spiel das Sitzungs-Token; der Server nimmt dann den Benutzernamen */
@@ -88,9 +90,15 @@ function lbJoin(){
   toast(tt('Du bist jetzt in der Bestenliste!','You joined the leaderboard!'),true);
   lbRefresh();if(v46Ready&&accTok) setTimeout(()=>lbAccSync(true),2500);
 }
+/* V72: Ein Platz, der zu einem Konto gehört, lässt sich nur mit dessen Anmeldung entfernen (Rückfall ohne Teil 22) */
+async function lbLeaveCall(id){
+  const b={p_id:id};if(typeof accTok==='string'&&accTok) b.p_token=accTok;
+  try{return await lbApi('rpc/leave_leaderboard',b);}
+  catch(x){if(b.p_token&&lbMissing(x)){delete b.p_token;return lbApi('rpc/leave_leaderboard',b);}throw x;}
+}
 async function lbLeave(){
   S.lb.on=0;S.lb.ls=0;S.lb.pb=null;save();lbRank=0;lbPerRank={W:0,M:0};
-  try{if(S.lb.id) await lbApi('rpc/leave_leaderboard',{p_id:S.lb.id});}catch(x){}
+  try{if(S.lb.id) await lbLeaveCall(S.lb.id);}catch(x){}
   toast(tt('Deine Bäckerei ist nicht mehr in der Bestenliste.','Your bakery left the leaderboard.'));
   lbRefresh();
 }

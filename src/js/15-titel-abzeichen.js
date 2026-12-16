@@ -144,7 +144,7 @@ document.getElementById('rebSec').addEventListener('click',e=>{
 
 /* Weg-Fenster */
 function awayPre(){
-  const w=S.w,now=Date.now(),p={exp:0,lab:'',egg:0,plants:0};
+  const w=S.w,now=tNow(),p={exp:0,lab:'',egg:0,plants:0};
   w.exp.slots.forEach(s=>{if(s&&s.end<=now) p.exp++;});
   if(w.lab.cur&&w.lab.cur.end<=now){const l=LABS.find(x=>x.id===w.lab.cur.id);if(l) p.lab=tx(l.n);}
   if(w.pet.egg&&w.pet.egg.end<=now) p.egg=1;

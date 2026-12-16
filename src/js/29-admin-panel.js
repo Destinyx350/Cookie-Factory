@@ -44,11 +44,36 @@ const admCard=(title,body,extra)=>'<div class="admcard admitem" data-k="'+String
 const xrow=k=>frow('x:'+k,tx(XV[k][2]));
 /* Admin-Sperre: Nur ein gesalzener, langsamer Hash des Passworts steht im Code, nie das Passwort selbst. */
 var ADM_KEY='keksfabrik-admin',ADM_SALT='cc41055918420ef4b5d51c8663244fd5',ADM_ITER=150000,ADM_HASH='0ab689e6cbc41b35531f987ad3a12e4754fa413f15809c0575630143077df3e9';
+/* V72: Gemerkt wird nicht mehr ADM_HASH (der steht öffentlich in admin.html und ließ sich einfach eintragen),
+   sondern ein zweiter Schlüssel aus dem Passwort mit eigenem Salz. Im Code steht davon nur der SHA-256-Hash. */
+var ADM_SALT2='1c831eb4ec0a935c4325196f5e2f29bc',ADM_TOKH='903ce508ddface62c3bc21f412d1fc66ff7e8f73d18a63e589c989110053f024';
+/* Kleines SHA-256 ohne await, damit die Freischaltung schon beim Start feststeht */
+function admSha(str){
+  const K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  let n=2,c=0;while(c<64){let p=1;for(let d=2;d*d<=n;d++) if(n%d===0){p=0;break;}if(p){K[c++]=(Math.pow(n,1/3)%1)*4294967296|0;}n++;}
+  const b=Array.from(new TextEncoder().encode(str)),l=b.length*8;b.push(128);while(b.length%64!==56) b.push(0);
+  for(let i=7;i>=0;i--) b.push(i>3?0:(l>>>(i*8))&255);
+  const r=(x,y)=>(x>>>y)|(x<<(32-y)),W=new Array(64);
+  for(let o=0;o<b.length;o+=64){
+    for(let i=0;i<16;i++) W[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+    for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+    let [a,bb,cc,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&cc)^(bb&cc)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const admTokOk=t=>typeof t==='string'&&/^[0-9a-f]{64}$/.test(t)&&admSha(t)===ADM_TOKH;
 var admOK=false,admFails=0,admWait=0;
-try{admOK=sessionStorage.getItem(ADM_KEY)===ADM_HASH||localStorage.getItem(ADM_KEY)===ADM_HASH;}catch(e){}
-async function admHash(pw){
+try{admOK=admTokOk(sessionStorage.getItem(ADM_KEY))||admTokOk(localStorage.getItem(ADM_KEY));}catch(e){}
+/* Admin-Version nie in einem fremden Rahmen anzeigen (Schutz vor untergeschobenen Klicks) */
+if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=location.href;}catch(e){}}
+async function admHash(pw,salt2){
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-  const salt=Uint8Array.from(ADM_SALT.match(/../g),x=>parseInt(x,16));
+  const salt=Uint8Array.from((salt2||ADM_SALT).match(/../g),x=>parseInt(x,16));
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:ADM_ITER},key,256);
   return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -71,7 +96,7 @@ els.admin.addEventListener('submit',async e=>{
     err.textContent=tt('Falsches Passwort.','Wrong password.');inp.value='';inp.focus();return;
   }
   admOK=true;admFails=0;if(typeof maintRender==='function') setTimeout(maintRender,0);
-  try{(rem?localStorage:sessionStorage).setItem(ADM_KEY,ADM_HASH);}catch(x){}
+  try{const tk=await admHash(inp.value,ADM_SALT2);(rem?localStorage:sessionStorage).setItem(ADM_KEY,tk);}catch(x){}
   buildAdmin();toast(tt('Admin-Panel entsperrt.','Admin panel unlocked.'));
 });
 els.admin.addEventListener('click',e=>{
@@ -250,7 +275,7 @@ function admAct(act){
     const w=S.w;
     if(p[1]==='mana') w.mana=maxMana();
     else if(p[1]==='mon'){if(w.mon.st==='idle') spawnMon();}
-    else if(p[1]==='timers'){const n=Date.now();w.exp.slots.forEach(s=>{if(s) s.end=n-1;});if(w.lab.cur) w.lab.cur.end=n-1;if(w.pet.egg) w.pet.egg.end=n-1;w.gar.plots.forEach(pl=>{if(pl){pl.at=n-(plantGrow(plantDef(pl))+5)*1000;}});}
+    else if(p[1]==='timers'){const n=tNow();w.exp.slots.forEach(s=>{if(s) s.end=n-1;});if(w.lab.cur) w.lab.cur.end=n-1;if(w.pet.egg) w.pet.egg.end=n-1;w.gar.plots.forEach(pl=>{if(pl){pl.at=n-(plantGrow(plantDef(pl))+5)*1000;}});}
     else if(p[1]==='mat') MATS.forEach(m=>addMat(m.id,20));
     else if(p[1]==='event') startEvent();
     else if(p[1]==='egg') w.pet.eggs++;

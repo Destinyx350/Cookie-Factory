@@ -49,6 +49,15 @@ function topNames(code) {
   return names;
 }
 
+// V72: The page's Content-Security-Policy allows exactly the inline scripts in the file (by their sha256 hash)
+// instead of 'unsafe-inline', so an injected <script> or onclick="…" would not run. Called again by
+// tools/portal.js after it adds its own scripts.
+function cspScripts(html) {
+  const hashes = [];
+  html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); return m; });
+  return html.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*?)script-src [^;"]*/, (m, pre) => pre + "script-src 'self' " + hashes.join(' '));
+}
+
 function build() {
   const parts = readOrder();
   const admin = parts.map(p => p.text).join('\n')
@@ -69,10 +78,10 @@ function build() {
   }
   if (leaks.length) throw new Error('Admin code would leak into index.html:\n  ' + leaks.join('\n  '));
   if (/<!--\/?admin-->/.test(player)) throw new Error('An <!--admin--> block is not closed');
-  return { player, admin };
+  return { player: cspScripts(player), admin: cspScripts(admin) };
 }
 
-module.exports = { build, ROOT };
+module.exports = { build, cspScripts, ROOT };
 if (require.main !== module) return;
 const out = build();
 const files = { 'index.html': out.player, 'admin.html': out.admin };

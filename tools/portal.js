@@ -10,7 +10,7 @@
 // leaderboard and clubs still work. Ads only exist in the two SDK versions, and only when a player presses the
 // "Watch an ad" button. See docs/PORTALS.md for the upload steps and store texts.
 const fs = require('fs'), path = require('path');
-const { build, ROOT } = require('./build.js');
+const { build, cspScripts, ROOT } = require('./build.js');
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] || '' : ''; };
 const sdk = arg('--sdk');
@@ -34,6 +34,7 @@ if (sdk === 'gamedistribution') {
     + '<script async src="https://html5.api.gamedistribution.com/main.min.js"></script>\n';
 }
 swap('<body>\n', '<body>\n' + head);
+html = cspScripts(html);   // the added scripts need their own hashes in the Content-Security-Policy
 
 const out = path.join(ROOT, 'dist', sdk ? 'portal-' + sdk : 'portal');
 fs.rmSync(out, { recursive: true, force: true });

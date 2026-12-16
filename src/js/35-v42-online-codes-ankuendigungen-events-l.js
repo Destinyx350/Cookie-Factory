@@ -8,7 +8,10 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 
 /* Codes aus dem Admin-Panel */
 async function kfRedeem(c){
-  const r=await lbApi('rpc/redeem_code',{p_id:kfId(),p_code:c})||{};kfV3=true;
+  /* V72: mit Konto zählt ein Code einmal pro Konto (Rückfall ohne Server-Teil 22) */
+  const b={p_id:kfId(),p_code:c};if(typeof accTok==='string'&&accTok) b.p_token=accTok;
+  let r;try{r=await lbApi('rpc/redeem_code',b);}catch(x){if(!b.p_token||!lbMissing(x)) throw x;delete b.p_token;r=await lbApi('rpc/redeem_code',b);}
+  r=r||{};kfV3=true;if(r.error) throw new Error(r.error);
   const parts=[];
   if(r.gems){S.w.mat.gem+=r.gems;parts.push('+'+r.gems+' '+matName('gem'));}
   if(r.stars){S.w.star.n+=r.stars;S.w.star.all=Math.max(S.w.star.all||0,S.w.star.n);parts.push('+'+r.stars+' '+tt('Sternenkrümel','star crumbs'));}

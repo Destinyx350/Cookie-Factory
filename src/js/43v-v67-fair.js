@@ -22,7 +22,7 @@ function clkNote(gap,gain,cap,cbg,cbc){
   S.ck={gap,gain:Math.max(0,gain||0),cap:Math.max(1,cap||gap),l0:Date.now(),s0:S.tz.s,cbg:cbg||0,cbc:cbc||0};
 }
 async function clkSync(){
-  if(clkBusy||clkMiss||!lbOn()) return;
+  if(clkBusy||!lbOn()) return;   /* V72: auch nach einer 404 später wieder fragen */
   clkBusy=true;
   try{
     const t0=Date.now(),p0=performance.now(),srv=+(await lbApi('rpc/kf_now',{})),rtt=performance.now()-p0;

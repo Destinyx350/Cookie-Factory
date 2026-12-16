@@ -358,13 +358,13 @@ function wBoostCan(id){
   if(id==='wmana') return w.mana<maxMana()*.9;
   if(id==='wmon') return w.mon.st==='idle';
   if(id==='wgrow') return w.gar.plots.some(p=>p&&plantStage(p)==='grow');
-  if(id==='wexp') return w.exp.slots.some(s=>s&&s.end>Date.now()+2000);
-  if(id==='wegg') return !!(w.pet.egg&&w.pet.egg.end>Date.now()+2000);
+  if(id==='wexp') return w.exp.slots.some(s=>s&&s.end>tNow()+2000);
+  if(id==='wegg') return !!(w.pet.egg&&w.pet.egg.end>tNow()+2000);
   if(id==='wevent') return !w.ev.cur;
   return true;
 }
 function wBoostDo(id){
-  const w=S.w,now=Date.now();
+  const w=S.w,now=tNow();
   if(id==='wmana'){w.mana=maxMana();toast(tt('Mana ist voll.','Mana is full.'),true);}
   else if(id==='wmon') spawnMon();
   else if(id==='wgrow'){
@@ -675,7 +675,7 @@ const hasLab=id=>!!S.w.lab.done[id];
 function plantDef(p){return PLANTS.find(x=>x.id===p.p);}
 function plantGrow(d){return envV(curWeather().grow)*UE.grow*d.grow*(hasLab('fert')?.75:1)*(S.w.star.shop.s_herb?.8:1)*(wLv('garden')>=2?.9:1);}
 function plantStage(p){
-  const d=plantDef(p),age=(Date.now()-p.at)/1000,g=plantGrow(d);
+  const d=plantDef(p),age=(tNow()-p.at)/1000,g=plantGrow(d);
   return age<g?'grow':age<g+d.life?'ripe':'old';
 }
 function petLvl(id){return S.w.pet.owned[id]||0;}
@@ -831,8 +831,9 @@ function buyStock(i,n){
 }
 function sellStock(i,n){
   const k=S.w.mkt;n=Math.min(n,k.hold[i]);if(n<=0) return false;
-  const g=Math.floor(stockPrice(i)*n*(1-WFX.fee)),frac=n/k.hold[i];
-  S.cookies+=g;S.run+=g;S.all+=g;k.spent[i]*=1-frac;k.hold[i]-=n;
+  const g=Math.floor(stockPrice(i)*n*(1-WFX.fee)),frac=n/k.hold[i],prof=Math.max(0,g-k.spent[i]*frac);
+  /* V72: Nur der Gewinn zählt als gebacken (vorher zählte jeder Verkauf ganz, Kaufen und Verkaufen trieb die Summe hoch) */
+  S.cookies+=g;S.run+=prof;S.all+=prof;k.spent[i]*=1-frac;k.hold[i]-=n;
   if(k.hold[i]<=0){k.hold[i]=0;k.spent[i]=0;}
   return g;
 }
@@ -845,11 +846,11 @@ function expStart(did){
   const d=DESTS.find(x=>x.id===did),sl=S.w.exp.slots,i=sl.findIndex(s=>!s);
   if(i<0||S.cookies<expCost(d)) return false;
   S.cookies-=expCost(d);pcInc('e_'+d.id);
-  sl[i]={d:did,end:Date.now()+expDur(d)*1000,ok:Math.random()>=d.risk*(wLv('exped')>=2?.75:1)?1:0};
+  sl[i]={d:did,end:tNow()+expDur(d)*1000,ok:Math.random()>=d.risk*(wLv('exped')>=2?.75:1)?1:0};
   return true;
 }
 function expCollect(i){
-  const s=S.w.exp.slots[i];if(!s||Date.now()<s.end) return;
+  const s=S.w.exp.slots[i];if(!s||tNow()<s.end) return;
   const d=DESTS.find(x=>x.id===s.d);
   S.w.exp.slots[i]=null;S.w.exp.done++;
   if(!s.ok){toast(tt('Die Expedition ist gescheitert: ','The expedition failed: ')+tx(d.n));return;}
@@ -870,13 +871,13 @@ const labCost=l=>10*Math.pow(2,Object.keys(S.w.lab.done).length+(S.w.lab.cur?1:0
 function labStart(id){
   const l=LABS.find(x=>x.id===id),L=S.w.lab;
   if(L.cur||L.done[id]||S.all<l.unlock||S.cookies<labCost(l)) return false;
-  S.cookies-=labCost(l);L.cur={id,end:Date.now()+l.time*1000*(wLv('research')>=3?.7:wLv('research')>=2?.85:1)};return true;
+  S.cookies-=labCost(l);L.cur={id,end:tNow()+l.time*1000*(wLv('research')>=3?.7:wLv('research')>=2?.85:1)};return true;
 }
 
 /* Begleiter */
 function eggStart(){
   const p=S.w.pet;if(p.egg||p.eggs<1) return false;
-  p.eggs--;p.egg={end:Date.now()+600000*WFX.hatch};return true;
+  p.eggs--;p.egg={end:tNow()+600000*WFX.hatch};return true;
 }
 function hatch(){
   const p=S.w.pet;p.egg=null;
@@ -900,7 +901,7 @@ function startEvent(id){
 /* Herausforderungen */
 function chalProgress(c){return Math.min(1,S.run/c.goal);}
 function resetRun(gain,chalId){
-  const oldUp=S.up;
+  const oldUp=S.up;undo=null;
   const keep={rv:S.rv,ret:S.ret,hist:S.hist,name:S.name,codes:S.codes,lb:S.lb,adm:S.adm,tamp:S.tamp,all:S.all,ach:S.ach,chips:S.chips+gain,asc:S.asc+(gain>0?1:0),opt:S.opt,gold:S.gold,clicks:S.clicks,tree:S.tree,admin:S.admin,items:S.items,rolls:S.rolls,orders:S.orders,bought:S.bought,w:S.w,work:S.work,day:S.day,stat:S.stat,reb:S.reb,tut:S.tut,seen:S.seen,sec:S.sec,pass:S.pass,cos:S.cos,vis:S.vis,book:S.book,hero:S.hero,fr:S.fr,wheel:S.wheel,ttl:S.ttl,eg:S.eg,sys:S.sys,cards:S.cards};
   S=Object.assign(fresh(),keep);
   S.orders.slots=[null,null,null];S.orders.heat=0;
@@ -922,7 +923,7 @@ function offlineWorld(gap){
   if(w.ev.cur){w.ev.cur.t-=gap;if(w.ev.cur.t<=0) w.ev.cur=null;}else w.ev.next=Math.max(5,w.ev.next-gap);
 }
 function tickWorld(dt){
-  const w=S.w,now=Date.now();
+  const w=S.w,now=tNow();
   w.mana=Math.min(maxMana(),w.mana+dt*manaRegen());
   const m=w.mon;
   if(m.st==='idle'){m.next-=dt*(w.ev.cur&&w.ev.cur.id==='hunt'?4:1)*WFX.monFast;if(m.next<=0){if(S.all>=UNL.world) spawnMon();else m.next=60;}}
@@ -1066,7 +1067,7 @@ secs.mag=()=>{
 
 const plantCost=d=>P10('p_'+d.id);
 secs.gar=()=>{
-  const w=S.w,live={},wid={},now=Date.now();
+  const w=S.w,live={},wid={},now=tNow();
   let h=wHead('gar',tt('Garten','Garden'),tt('Reife Pflanzen helfen dir. Wenn sie verwelken, bekommst du Kräuter. Wähle eine Pflanze und tippe auf ein freies Beet.','Ripe plants help you. When they wither you get herbs. Pick a plant and tap a free plot.'));
   h+='<div class="wnav">'+PLANTS.map(p=>'<button type="button" class="chip'+(wSel===p.id?' on':'')+'" data-a="gar:sel:'+p.id+'">'+tx(p.n)+'</button>').join('')+'</div>';
   const sd=PLANTS.find(p=>p.id===wSel);
@@ -1092,7 +1093,7 @@ secs.gar=()=>{
 };
 
 secs.exp=()=>{
-  const w=S.w,live={},wid={},now=Date.now();
+  const w=S.w,live={},wid={},now=tNow();
   let h=wHead('exp',tt('Expeditionen','Expeditions'),tt('Reisende bringen Kekse und Edelsteine. Sie kommen von selbst zurück. Zwei gleichzeitig.','Explorers bring cookies and gems. They return on their own. Two at a time.'));
   w.exp.slots.forEach((s,i)=>{
     if(!s) return;
@@ -1119,7 +1120,7 @@ secs.mk=()=>{
 };
 
 secs.lab=()=>{
-  const L=S.w.lab,live={},wid={},now=Date.now(),doneN=Object.keys(L.done).length;
+  const L=S.w.lab,live={},wid={},now=tNow(),doneN=Object.keys(L.done).length;
   let h=wHead('lab',tt('Labor','Lab'),tt('Dauerhafte Boni, die auch nach dem Aufstieg bleiben. Ein Projekt gleichzeitig. Fertig: ','Permanent bonuses that stay after ascending. One project at a time. Done: ')+doneN+' / '+LABS.length);
   let n=0,next=null,more=0;
   LABS.forEach(l=>{
@@ -1137,7 +1138,7 @@ secs.lab=()=>{
 };
 
 secs.pet=()=>{
-  const P=S.w.pet,live={},wid={},now=Date.now(),slots=WFX.slots;
+  const P=S.w.pet,live={},wid={},now=tNow(),slots=WFX.slots;
   let h=wHead('pet',tt('Begleiter','Companions'),tt('Eier brüten von selbst. Tippe einen Begleiter an, um ihn mitzunehmen ('+P.eq.length+' / '+slots+'). Doppelte steigen eine Stufe.','Eggs hatch on their own. Tap a companion to bring it along ('+P.eq.length+' / '+slots+'). Duplicates level up.'));
   h+='<div class="wline"><span>'+tt('Eier: ','Eggs: ')+'<b>'+P.eggs+'</b>'+(P.egg?' · '+tt('brütet ','hatching ')+wLive('egg'):'')+'</span>'+wBtn(tt('Ei kaufen · 12 ','Buy egg · 12 ')+matName('gem'),'pet:buy',{need:12,res:'gem',plain:1})+'</div>';
   if(P.egg){live.egg=mmss(Math.max(0,(P.egg.end-now)/1000));wid.egg=100-Math.max(0,P.egg.end-now)/(600000*WFX.hatch)*100;h+=wBar('egg');}
@@ -1221,7 +1222,7 @@ function worldAction(a,el){
     if(p[1]==='sel') wSel=p[2];
     else if(p[1]==='plant'){
       const i=+p[2],d=PLANTS.find(x=>x.id===wSel),c=plantCost(d);
-      if(w.gar.plots[i]||S.cookies<c) ok=false;else{S.cookies-=c;pcInc('p_'+d.id);w.gar.plots[i]={p:d.id,at:Date.now()};recalc();}
+      if(w.gar.plots[i]||S.cookies<c) ok=false;else{S.cookies-=c;pcInc('p_'+d.id);w.gar.plots[i]={p:d.id,at:tNow()};recalc();}
     }else if(p[1]==='take'){
       const i=+p[2],pl=w.gar.plots[i];if(pl){
         const d=plantDef(pl),st=plantStage(pl),n0=st==='ripe'?d.herb:st==='old'?Math.floor(d.herb/2):0,n=n0?n0+(wLv('garden')>=3?1:0)+UE.herb:0;
@@ -1339,10 +1340,12 @@ B.forEach((b,i)=>{
 });
 /* Rückgängig */
 let undo=null;
-function undoBegin(){if(!undo||Date.now()-undo.t>5000) undo={b:S.b.slice(),bought:S.bought,up:Object.assign({},S.up),inf:Object.assign({},S.inf),spent:0,t:Date.now()};}
+function undoBegin(){if(!undo||Date.now()-undo.t>5000) undo={s:S,asc:S.asc,b:S.b.slice(),bought:S.bought,up:Object.assign({},S.up),inf:Object.assign({},S.inf),spent:0,t:Date.now()};}
 function undoAdd(c){undo.spent+=c;undo.t=Date.now();}
 function doUndo(){
   if(!undo||undo.spent<=0||Date.now()-undo.t>5000) return false;
+  /* V72: Nur im selben Spielstand und Durchlauf (sonst brachte Rückgängig nach dem Aufstieg Kekse zurück) */
+  if(undo.s!==S||undo.asc!==S.asc){undo=null;return false;}
   S.cookies+=undo.spent;S.b=undo.b;S.bought=undo.bought;S.up=undo.up;S.inf=undo.inf;undo=null;upSig='';
   S.sec.undo=(S.sec.undo||0)+1;recalc();render();toast(tt('Kauf zurückgenommen.','Purchase undone.'));return true;
 }
@@ -1579,7 +1582,7 @@ function tickWork(dt){
     S.w.gar.plots.forEach((p,i)=>{
       if(p||S.all<PLOT_UNLOCK[i]) return;
       const c=plantCost(d);
-      if(budgetOk(c)&&S.cookies>=c){S.cookies-=c;pcInc('p_'+d.id);S.w.gar.plots[i]={p:d.id,at:Date.now()};n++;}
+      if(budgetOk(c)&&S.cookies>=c){S.cookies-=c;pcInc('p_'+d.id);S.w.gar.plots[i]={p:d.id,at:tNow()};n++;}
     });
     if(n) did('garden','plant',n);
   }

@@ -44,8 +44,18 @@ const SKINS=[
   {id:'custom',need:0,custom:1,name:['Eigenes Design','My design']},
   {id:'void',need:1e24,name:['Leere','Void'],c:['#4a4a58','#1c1c24','#08080c'],stroke:'#000000',chip:'#c8a2ff',chipS:'#7a52c4',hi:'#ffffff',speck:'#5a5a72'}
 ];
-const NEWS_VER=71;
+const NEWS_VER=72;
 const NEWS=[
+  {v:72,sum:['Fairer für alle: Schummel-Lücken geschlossen','Fairer for everyone: cheat holes closed'],items:[
+    ['change','Wir haben das Spiel gezielt auf Schummel-Tricks getestet und die Lücken geschlossen. Ehrliche Spieler merken davon nichts.','We tested the game for cheat tricks on purpose and closed the holes. Honest players won’t notice a thing.'],
+    ['change','Rückgängig gilt nur noch im selben Durchlauf: Nach dem Aufstieg gibt es keine Kekse mehr zurück.','Undo only works within the same run: it no longer gives cookies back after you ascend.'],
+    ['change','Backen mit Leertaste oder Enter zählt höchstens 20-mal pro Sekunde, genau wie Klicks.','Baking with Space or Enter counts at most 20 times a second, just like clicks.'],
+    ['change','Börse: Nur der Gewinn beim Verkauf zählt als gebackene Kekse (Kaufen und Verkaufen trieb die Summe sonst künstlich hoch).','Stock market: only the profit from a sale counts as baked cookies (buying and selling used to push the total up).'],
+    ['change','Expeditionen, Labor, Eier, Garten und Willkommens-Truhen richten sich nach der Server-Zeit. Die Geräte-Uhr vorzustellen bringt nichts mehr.','Expeditions, the lab, eggs, the garden and welcome chests follow the server time. Setting your device clock ahead no longer helps.'],
+    ['change','Geschenke: Du kannst nur verschenken, was in deinem gespeicherten Spielstand ist. Das Spiel speichert vorher automatisch.','Gifts: you can only give what your saved game has. The game saves first on its own.'],
+    ['change','Geschenk-Codes zählen einmal pro Konto, und nach vielen falschen Versuchen gibt es eine Pause.','Gift codes count once per account, and many wrong tries cause a short pause.'],
+    ['change','Bestenlisten: Klicks, goldene Kekse und Aufstiege wachsen ab dem ersten Tag in menschlichem Tempo, und die Zeit bis zur Milliarde misst der Server mit.','Leaderboards: clicks, golden cookies and ascensions grow at a human pace from day one, and the server times the race to a billion too.'],
+    ['change','Konto: Falsche Passwörter von einem anderen Gerät sperren dich nicht mehr aus.','Accounts: wrong passwords from someone else’s device no longer lock you out.']]},
   {v:71,sum:['Neuer Trailer und eine kleine Korrektur','A new trailer and a small fix'],items:[
     ['change','Behoben: Beim Öffnen einer Belohnung (zum Beispiel einer Truhe) konnte kurz eine negative Zahl erscheinen.','Fixed: opening a reward (like a chest) could flash a negative number for a moment.'],
     ['new','Neuer Trailer und neue Bilder mit Kundenbewertungen und Willkommens-Truhen – auf der Website und bei itch.io.','New trailer and screenshots with customer reviews and welcome chests – on the website and on itch.io.']]},

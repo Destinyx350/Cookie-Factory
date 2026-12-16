@@ -1,7 +1,7 @@
 /* Nur in admin.html (nicht im Spiel für Spieler). */
 /* ======================= V58: Server-Gesundheit (installierte Teile, Server-Jobs, Prüfungen, Alarme) ======================= */
 var v58aReady=false;
-const KF_SCHEMA_NEED=21;   /* the newest server part this admin version expects (docs/playtime-v21.sql) */
+const KF_SCHEMA_NEED=22;   /* the newest server part this admin version expects (docs/safety-v22.sql) */
 var admHealth=null,admHealthErr='';
 async function admHealthLoad(){
   if(!admPass) return;

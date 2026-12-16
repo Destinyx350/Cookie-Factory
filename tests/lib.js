@@ -50,13 +50,20 @@ async function handle(route) {
   } catch (e) { return send(/permission denied/.test(e.message) ? 401 : 400, { code: e.code, message: e.message }); }
 }
 // Serves the game folder so the browser loads the real index.html.
+// Test-only admin unlock key (the real one comes from the panel password, which is never in the repo)
+const ADM_TEST_TOK = require('crypto').createHash('sha256').update('kf-test-admin-unlock').digest('hex');
+const ADM_TEST_TOKH = require('crypto').createHash('sha256').update(ADM_TEST_TOK).digest('hex');
 function serve(port) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.gif': 'image/gif' };
   const srv = http.createServer((q, s) => {
     let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html';
     const full = path.join(ROOT, path.normalize(f));
     if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { s.writeHead(404); return s.end(); }
-    s.writeHead(200, { 'Content-Type': types[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(full).pipe(s);
+    s.writeHead(200, { 'Content-Type': types[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    // V72: admin.html checks a stored unlock key against ADM_TOKH; tests swap in the hash of their own key
+    // (the script changes, so its hash in the Content-Security-Policy is computed again)
+    if (path.basename(full) === 'admin.html') return s.end(require('../tools/build.js').cspScripts(fs.readFileSync(full, 'utf8').replace(/ADM_TOKH='[0-9a-f]{64}'/, "ADM_TOKH='" + ADM_TEST_TOKH + "'")));
+    fs.createReadStream(full).pipe(s);
   });
   return new Promise(r => srv.listen(port, () => r(srv)));
 }
@@ -67,4 +74,4 @@ async function expectError(promise, re, name) {
   try { const v = await promise; check(false, name, { expected: String(re), got: v }); }
   catch (e) { check(re.test(e.message), name, e.message); }
 }
-module.exports = { pool, rpc, asAnon, handle, serve, check, expectError, results, ADMIN_PASS, LB, ROOT };
+module.exports = { ADM_TEST_TOK, pool, rpc, asAnon, handle, serve, check, expectError, results, ADMIN_PASS, LB, ROOT };

@@ -19,7 +19,9 @@ const { chromium } = require(path.join(ROOT, 'tests/node_modules/playwright'));
 const PHONE = process.argv.includes('--phone'), KEEP = process.argv.includes('--keep'), SHOTS = process.argv.includes('--shots');
 const OUT = path.join(ROOT, 'dist/trailer'), W = PHONE ? 360 : 1280, H = SHOTS ? 820 : PHONE ? 640 : 720, DPR = PHONE ? 2 : 1;
 const SLOW = SHOTS ? 1 : 0.2;   // page speed while recording (0.2 = five times slower than real time)
-const ADM = /ADM_HASH='([0-9a-f]+)'/.exec(fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8'))[1];
+// V72: admin.html checks a stored unlock key against ADM_TOKH; the trailer serves it with the hash of its own key
+const ADM = require('crypto').createHash('sha256').update('kf-trailer-admin-unlock').digest('hex');
+const ADM_TOKH = require('crypto').createHash('sha256').update(ADM).digest('hex');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -27,7 +29,7 @@ const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
   if (f.endsWith('/')) f += 'index.html';
-  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } if (path.basename(f) === 'admin.html') d = require('./build.js').cspScripts(d.toString('utf8').replace(/ADM_TOKH='[0-9a-f]{64}'/, "ADM_TOKH='" + ADM_TOKH + "'")); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 });
 
 // Runs in the page before the game: slow motion for every clock the game uses, and a prepared save for the second load.
@@ -43,6 +45,9 @@ const PAGE_INIT = ([k, adm]) => {
   const vNow = () => d0 + (rd() - d0) * k, vPerf = () => p0 + (pn() - p0) * k, OD = Date;
   class D extends OD { constructor(...a) { super(...(a.length ? a : [vNow()])); } static now() { return vNow(); } }
   window.Date = D; performance.now = vPerf;
+  // V72: the game only trusts its clock (welcome chest) after kf_now answers; answer with the slowed page time
+  const of = window.fetch.bind(window);
+  window.fetch = (u, o) => /rpc\/kf_now/.test(String(u && u.url || u)) ? Promise.resolve(new Response(JSON.stringify(Math.round(vNow())), { status: 200, headers: { 'content-type': 'application/json' } })) : of(u, o);
   const st = window.setTimeout.bind(window), si = window.setInterval.bind(window), raf = window.requestAnimationFrame.bind(window);
   window.setTimeout = (f, ms, ...a) => st(f, (+ms || 0) / k, ...a);
   window.setInterval = (f, ms, ...a) => si(f, (+ms || 0) / k, ...a);
@@ -88,8 +93,7 @@ const FX = (phone) => `(() => {
     process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
   const ctx = await br.newContext(Object.assign({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, locale: 'en-US', serviceWorkers: 'block' }, PHONE ? { isMobile: true, hasTouch: true } : {}));
   // The server time check answers "not installed", so the game trusts the (slowed) device clock; everything else online is off.
-  await ctx.route(/rpc\/kf_now/, r => r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.kf_now in the schema cache' }) }));
-  await ctx.route(/supabase\.co\/(?!rest\/v1\/rpc\/kf_now)/, r => r.abort());
+  await ctx.route(/supabase\.co\//, r => r.abort());   // kf_now is answered inside the page (PAGE_INIT)
   await ctx.addInitScript(PAGE_INIT, [SLOW, ADM]);
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('page error:', e.message));

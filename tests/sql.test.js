@@ -1,7 +1,9 @@
 // Database tests: every rule the server enforces, called the way the game calls it (as the "anon" role).
 const { pool, rpc, asAnon, check, expectError, ADMIN_PASS } = require('./lib');
 const q = (sql, a) => pool.query(sql, a);
-const SAVE = 'x'.repeat(40);
+// A stand-in account save: base64 of the save JSON, like the game sends (v72 reads cookies, gems and flags from it).
+const saveText = o => Buffer.from(JSON.stringify(Object.assign({ all: 1e300, tamp: 0, adm: 0, w: { mat: { gem: 100 }, star: { n: 10 } } }, o || {}))).toString('base64');
+const SAVE = saveText();
 // Server jobs run on the server's own clock (pg_cron) since v58 and are closed to players, so tests start them directly.
 const job = async f => (await q('select public.' + f + '() as r')).rows[0].r;
 
@@ -164,6 +166,7 @@ module.exports = async function sqlTests() {
   await expectError(rpc('push_subscribe', { p_token: b.token, p_sub: { endpoint: 'http://evil', keys: {} } }), /invalid subscription/, 'bad push subscriptions are refused');
   await q('delete from kf_push_queue');
   await q("update kf_accounts set created_at = now() - interval '2 days', club_hw = 1e9 where username = 'test_gamma'");
+  await q("update kf_accounts set save_data = $1, save_at = now() - interval '1 minute' where username = 'test_gamma'", [SAVE]);
   await rpc('gift_send', { p_token: c1.token, p_to: 'test_beta', p_kind: 'stars', p_amount: 1, p_note: '' });
   await rpc('friend_request', { p_token: c1.token, p_user: 'test_beta' });
   const qd = (await q("select t_en from kf_push_queue order by id")).rows.map(r => r.t_en);
@@ -606,20 +609,31 @@ module.exports = async function sqlTests() {
   await expectError(rpc('submit_stats', { p_id: u1, p_clicks: 5, p_gold: 1, p_asc: 0 }), /not on the leaderboard/, 'category numbers need a leaderboard spot');
   await q("insert into kf_accounts (username, pass_hash, lb_id) values ('Board_One', 'x', $1), ('Board_Two', 'x', $2), ('Board_Three', 'x', $3)", [u1, u2, u3]);
   for (const u of [u1, u2, u3]) await rpc('submit_score', { p_id: u, p_name: 'ignored', p_score: 1000 });
+  await q("update leaderboard set created_at = now() - interval '1 day' where id = any($1)", [[u1, u2, u3]]);
   let r1 = await rpc('submit_stats', { p_id: u1, p_clicks: 5e8, p_gold: 5e6, p_asc: 3 });
-  check(r1.clicks === 1e8 && r1.gold === 1e6 && r1.asc === 3, 'the first numbers are capped to sensible maximums', r1);
+  check(Math.abs(r1.clicks - (500 + 20 * 86400)) < 200 && Math.abs(r1.gold - (5 + 86400 / 3)) < 5 && r1.asc === 3, 'the first numbers are capped by the spot\'s age', r1);
+  const r0 = r1;
   r1 = await rpc('submit_stats', { p_id: u1, p_clicks: 1e9, p_gold: 2e6, p_asc: 500 });
-  check(r1.clicks < 1e8 + 2000 && r1.gold < 1e6 + 10 && r1.asc < 6, 'numbers can only grow at a human speed', r1);
+  check(r1.clicks < r0.clicks + 2000 && r1.gold < r0.gold + 10 && r1.asc < 6, 'numbers can only grow at a human speed', r1);
   await q("update lb_stats set updated_at = now() - interval '1 hour' where id = $1", [u1]);
-  r1 = await rpc('submit_stats', { p_id: u1, p_clicks: 1e8 + 50000, p_gold: 1e6 + 100, p_asc: 20 });
-  check(r1.clicks === 1e8 + 50000 && r1.gold === 1e6 + 100 && r1.asc === 20, 'honest growth over time counts in full', r1);
+  await q("update leaderboard set created_at = now() - interval '2 days' where id = $1", [u1]);
+  r1 = await rpc('submit_stats', { p_id: u1, p_clicks: r0.clicks + 50000, p_gold: r0.gold + 100, p_asc: 20 });
+  check(r1.clicks === r0.clicks + 50000 && r1.gold === r0.gold + 100 && r1.asc === 20, 'honest growth over time counts in full', r1);
   r1 = await rpc('submit_stats', { p_id: u1, p_clicks: 10, p_gold: 1, p_asc: 1 });
-  check(r1.clicks === 1e8 + 50000, 'numbers never go down');
-  await rpc('submit_stats', { p_id: u2, p_clicks: 500, p_gold: 40, p_asc: 1, p_fast: 3 });
-  await rpc('submit_stats', { p_id: u3, p_clicks: 800, p_gold: 2, p_asc: 0, p_fast: 95 });
-  let r2 = await rpc('submit_stats', { p_id: u2, p_clicks: 500, p_gold: 40, p_asc: 1, p_fast: 200 });
-  check(r2.fast === 10, 'the fastest run counts from 10 seconds and only gets better', r2);
-  await rpc('submit_stats', { p_id: u1, p_clicks: 1e8 + 50000, p_gold: 1e6 + 100, p_asc: 20, p_fast: 60 });
+  check(r1.clicks === r0.clicks + 50000, 'numbers never go down');
+  // v22: a fastest-billion time needs a run the server saw start (the ascension count went up), and counts once per run
+  let r2 = await rpc('submit_stats', { p_id: u2, p_clicks: 500, p_gold: 40, p_asc: 0, p_fast: 3 });
+  check(r2.fast === null, 'no fastest time before the server saw a run start', r2);
+  r2 = await rpc('submit_stats', { p_id: u2, p_clicks: 500, p_gold: 40, p_asc: 1, p_fast: 3 });
+  r2 = await rpc('submit_stats', { p_id: u2, p_clicks: 500, p_gold: 40, p_asc: 1, p_fast: 200 });
+  check(r2.fast === 10, 'the fastest run counts from 10 seconds, once per run', r2);
+  await rpc('submit_stats', { p_id: u3, p_clicks: 800, p_gold: 2, p_asc: 0 });
+  await rpc('submit_stats', { p_id: u3, p_clicks: 800, p_gold: 2, p_asc: 1 });
+  await q("update lb_stats set run_at = now() - interval '2 hours' where id = $1", [u3]);
+  const r3 = await rpc('submit_stats', { p_id: u3, p_clicks: 800, p_gold: 2, p_asc: 1, p_fast: 95 });
+  check(r3.fast >= 6890 && r3.fast <= 6910, 'a claimed time is never shorter than the run the server measured', r3);
+  await q("update lb_stats set run_at = now() - interval '30 seconds', fast_at = null where id = $1", [u1]);
+  await rpc('submit_stats', { p_id: u1, p_clicks: r0.clicks + 50000, p_gold: r0.gold + 100, p_asc: 20, p_fast: 60 });
   const bc = await rpc('lb_board', { p_kind: 'clicks', p_id: u3 });
   check(bc.top[0].name === 'Board_One' && bc.top[1].name === 'Board_Three' && bc.me.rank === 2 && bc.me.v === 800, 'the clicks board is sorted and shows your place', bc);
   const bf = await rpc('lb_board', { p_kind: 'fast', p_id: u1 });
@@ -733,5 +747,53 @@ module.exports = async function sqlTests() {
   const cs = await rpc('submit_stats', { p_id: fs, p_clicks: 100000, p_gold: 0, p_asc: 0 });
   check(cs.clicks <= 100 + 20 * 11 + 200 && cs.clicks > 300, 'the clicks board allows at most 20 clicks a second', cs);
   check((await q("select count(*)::int n from kf_schema where part = 19")).rows[0].n === 1, 'server part 19 is listed');
+  }
+  {
+  // v72 (part 22): holes found by the cheat tests
+  const crypto = require('crypto');
+  const s1 = await rpc('acc_signup', { p_user: 'safe_one', p_pass: 'secret123' }, '9.1.0.1');
+  const s2 = await rpc('acc_signup', { p_user: 'safe_two', p_pass: 'secret123' }, '9.1.0.2');
+  await rpc('acc_save', { p_token: s1.token, p_data: saveText({ all: 5e9 }), p_baked: 1e20 }, '9.1.0.1');
+  check((await q("select save_baked from kf_accounts where username = 'safe_one'")).rows[0].save_baked === 5e9, 'the cookie total sent with a save is never more than the save itself');
+  await q("update kf_accounts set save_at = now() - interval '1 minute' where username = 'safe_one'");
+  await rpc('acc_save', { p_token: s1.token, p_data: saveText({ all: 9e9, tamp: 1 }), p_baked: 9e9 }, '9.1.0.1');
+  const sb = (await q("select save_bad, club_hw from kf_accounts where username = 'safe_one'")).rows[0];
+  check(sb.save_bad === true && sb.club_hw === 5e9, 'a save changed outside the game is flagged and adds no club gain', sb);
+  await expectError(rpc('submit_score', { p_id: crypto.randomUUID(), p_name: 'x', p_score: 1000, p_token: s1.token }), /save not allowed/, 'a flagged account save cannot send leaderboard scores');
+  // gifts: only what the saved game has
+  await q("update kf_accounts set created_at = now() - interval '2 days', club_hw = 1e9 where username in ('safe_one', 'safe_two')");
+  await expectError(rpc('gift_send', { p_token: s1.token, p_to: 'safe_two', p_kind: 'gems', p_amount: 5 }, '9.1.0.1'), /save not allowed/, 'flagged saves cannot send gifts');
+  await expectError(rpc('gift_send', { p_token: s2.token, p_to: 'safe_one', p_kind: 'gems', p_amount: 5 }, '9.1.0.2'), /save your game first/, 'gifts need a saved game');
+  await q("update kf_accounts set save_data = $1, save_at = now() - interval '1 minute' where username = 'safe_two'", [saveText({ w: { mat: { gem: 12 }, star: { n: 0 } } })]);
+  check((await rpc('gift_send', { p_token: s2.token, p_to: 'safe_one', p_kind: 'gems', p_amount: 8 }, '9.1.0.2')).gems_left === 42, 'a gift the saved game can pay for goes through');
+  await expectError(rpc('gift_send', { p_token: s2.token, p_to: 'safe_one', p_kind: 'gems', p_amount: 5 }, '9.1.0.2'), /not enough in your saved game/, 'gifts sent since the last save count against it');
+  await expectError(rpc('gift_send', { p_token: s2.token, p_to: 'safe_one', p_kind: 'stars', p_amount: 1 }, '9.1.0.2'), /not enough in your saved game/, 'the same goes for star crumbs');
+  // gift codes: once per account, at most 3 times per device, 10 tries per device an hour
+  await q("insert into kf_codes (code, label, gems, max_uses) values ('SAFECODE', 'Test', 3, 100) on conflict (code) do nothing");
+  check((await rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'safecode', p_token: s2.token }, '9.2.0.1')).gems === 3, 'a player redeems a code');
+  await expectError(rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'SAFECODE', p_token: s2.token }, '9.2.0.2'), /already used/, 'a new player id does not make a code work twice for the same account');
+  for (let i = 0; i < 2; i++) await rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'SAFECODE' }, '9.2.0.3');
+  await rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'SAFECODE' }, '9.2.0.3');
+  await expectError(rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'SAFECODE' }, '9.2.0.3'), /already used/, 'a code works at most 3 times from one device');
+  check((await rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'NOPE0' }, '9.2.0.3')).error === 'unknown code', 'an unknown code is answered (and still counted as a try)');
+  for (let i = 1; i < 7; i++) await rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'NOPE' + i }, '9.2.0.3').catch(() => {});
+  await expectError(rpc('redeem_code', { p_id: crypto.randomUUID(), p_code: 'NOPE9' }, '9.2.0.3'), /too many requests/, 'guessing codes is limited to 10 tries a device an hour');
+  // leaving the leaderboard
+  const sp = crypto.randomUUID();
+  await rpc('submit_score', { p_id: sp, p_name: 'x', p_score: 1000, p_token: s2.token });
+  await expectError(rpc('leave_leaderboard', { p_id: sp }), /account needed/, 'an account\'s spot cannot be removed without its sign-in');
+  await rpc('leave_leaderboard', { p_id: sp, p_token: s2.token });
+  check((await q('select count(*)::int n from leaderboard where id = $1', [sp])).rows[0].n === 0 && (await q("select lb_id from kf_accounts where username = 'safe_two'")).rows[0].lb_id === null, 'the owner can leave, and the spot is unlinked');
+  // sign-in lock per device
+  for (let i = 0; i < 8; i++) await rpc('acc_login', { p_user: 'safe_two', p_pass: 'wrong' }, '9.4.0.1');
+  check((await rpc('acc_login', { p_user: 'safe_two', p_pass: 'secret123' }, '9.4.0.1')).error === 'too many tries', 'wrong passwords lock the name on the device that tried');
+  check(!!(await rpc('acc_login', { p_user: 'safe_two', p_pass: 'secret123' }, '9.4.0.2')).token, 'the owner can still sign in from their own device');
+  // invites: not from the inviter's own device
+  const s3 = await rpc('acc_signup', { p_user: 'safe_three', p_pass: 'secret123' }, '9.3.0.1');
+  check((await rpc('ref_claim', { p_token: s3.token, p_ref: 'safe_one' }, '9.1.0.1')).why === 'same device', 'an invite from the inviter\'s own device does not count');
+  check((await rpc('ref_claim', { p_token: s3.token, p_ref: 'safe_one' }, '9.3.0.1')).ok === true, 'an invite from another device counts');
+  check((await q("select count(*)::int n from kf_schema where part = 22")).rows[0].n === 1, 'server part 22 is listed');
+  for (const f of [['kf_save_json', { p_acc: '00000000-0000-0000-0000-000000000000' }], ['kf_save_flagged', { j: {} }]])
+    await expectError(rpc(f[0], f[1]), /permission denied/, 'players cannot call ' + f[0]);
   }
 };
