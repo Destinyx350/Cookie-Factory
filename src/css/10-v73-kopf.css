@@ -30,19 +30,20 @@
 
 /* Zähler: mehr Platz, keine Trennung mitten in „250 Millionen“ auf dem Tablet */
 :root[data-look][data-device="tablet"] .count{font-size:clamp(34px,5.2vw,52px)}
-:root[data-look][data-device="phone"][data-orient="portrait"] .count{font-size:clamp(36px,11.5vw,46px)}
+:root[data-look][data-device="phone"][data-orient="portrait"] .count{font-size:clamp(34px,11vw,44px)}
 :root[data-look] .stage .unit{margin-top:var(--s1)}
-/* „pro Sekunde“ als ruhige Zeile statt als Pille */
-:root[data-look] .stage .kps{display:block;margin:var(--s1) 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);font:600 13px/1.35 var(--font-body)}
-:root[data-look] .stage .kps #kps{margin-left:2px;color:var(--accent);font:700 17px/1.2 var(--font-display);font-variant-numeric:tabular-nums}
-:root[data-look="light"] .stage .kps #kps{color:#a15800}
-
-/* Chips unter dem Zähler (Boosts, Qualität, Bewertung, Wetter): eine Reihe mit kleineren Pillen */
-.stchips{display:flex;flex-wrap:nowrap;align-items:center;justify-content:safe center;gap:6px;margin:var(--s2) calc(-1 * var(--s1)) 0;padding:2px var(--s1);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-.stchips::-webkit-scrollbar{display:none}
+/* „pro Sekunde“ und die Chips (Boosts, Qualität, Bewertung, Wetter) teilen sich eine umbrechende Reihe mit kleineren Pillen:
+   höchstens zwei Reihen, auch auf schmalen Bildschirmen. „pro Sekunde“ ist ruhiger Text, keine Pille. */
+.stchips{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:var(--s2) 0 0}
 .stchips>.buffs{display:contents}
-.stchips:not(:has(.qchip:not([hidden]),.buffs>*)){display:none}
+:root[data-look] .stage .kps{flex:none;order:-3;display:inline-flex;align-items:baseline;gap:3px;margin:0 var(--s1) 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);font:600 13px/1.2 var(--font-body);white-space:nowrap}
+:root[data-look] .stage .kps #kps{color:var(--accent);font:700 17px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+:root[data-look="light"] .stage .kps #kps{color:#a15800}
+/* Wo es eng ist (Handy, Tablet): die Beschriftung nur für Vorleser, sichtbar „17.949/s“ */
+:root:not([data-device="desktop"]) .stage .kps .kpsl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root:not([data-device="desktop"]) .stage .kps #kps::after{content:"/s";margin-left:1px;color:var(--muted);font:600 12px/1 var(--font-body)}
 :root[data-look] .stchips .qchip,:root[data-look] .stchips .buff{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;min-height:24px;padding:3px 9px;font:600 11.5px/1.2 var(--font-body);white-space:nowrap}
+:root[data-look]:not([data-device="desktop"]) .stchips .qchip,:root[data-look]:not([data-device="desktop"]) .stchips .buff{min-height:22px;padding:2px 8px;font-size:11px}
 :root[data-look] .stchips .qchip{order:1}
 :root[data-look] .stchips .buff.env{order:2}
 .stchips .qst{display:inline-flex}
@@ -50,25 +51,27 @@
 :root[data-look="light"] .stchips .qst i{color:rgba(70,35,0,.28)}
 .stchips .qst i.on{color:#ffd25a}
 :root[data-look="light"] .stchips .qst i.on{color:#e09400}
-/* Am Computer ist Platz: die Chips dürfen umbrechen */
-:root[data-device="desktop"] .stchips{flex-wrap:wrap;overflow:visible}
 
-/* Rand-Verlauf, wenn eine Reihe zu breit ist und wischt (Klasse scrolls, fl/fr aus 43zc) */
-:root[data-look] .tabs.scrolls,.stchips.scrolls{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--v73fl,0px),#000 calc(100% - var(--v73fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--v73fl,0px),#000 calc(100% - var(--v73fr,0px)),transparent 100%)}
-.tabs.scrolls.fl,.stchips.scrolls.fl{--v73fl:28px}
-.tabs.scrolls.fr,.stchips.scrolls.fr{--v73fr:36px}
+/* Rand-Verlauf, wenn die Reiterleiste zu breit ist und wischt (Klasse scrolls, fl/fr aus 43zc) */
+:root[data-look] .tabs.scrolls{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--v73fl,0px),#000 calc(100% - var(--v73fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--v73fl,0px),#000 calc(100% - var(--v73fr,0px)),transparent 100%)}
+.tabs.scrolls.fl{--v73fl:28px}
+.tabs.scrolls.fr{--v73fr:36px}
 
 /* Handy hochkant: kleinerer Keks-Bereich, damit das erste Gebäude auf dem ersten Bildschirm zu sehen ist */
-:root[data-look][data-device="phone"][data-orient="portrait"] .stage .stage-in{padding:var(--s3) var(--s3) var(--s3)}
+:root[data-look][data-device="phone"][data-orient="portrait"] .stage .stage-in{padding:10px var(--s3) 10px}
+:root[data-device="phone"][data-orient="portrait"] .stchips{margin-top:6px;row-gap:4px}
 /* „Kekse“ unter der Zahl fällt hochkant weg wie schon quer (der Mini-Zähler und die Kacheln sagen es auch) */
 :root[data-device="phone"][data-orient="portrait"] .stage .unit{display:none}
-:root[data-look][data-device="phone"][data-orient="portrait"] .top{margin-bottom:var(--s3)}
-:root[data-device="phone"][data-orient="portrait"] .cookie-stage{width:min(100%,156px);margin:var(--s2) auto var(--s1)}
+:root[data-device="phone"][data-orient="portrait"] .wrap{padding-top:var(--s2)}
+:root[data-look][data-device="phone"][data-orient="portrait"] .top{margin-bottom:var(--s2)}
+:root[data-look][data-device="phone"][data-orient="portrait"] .cur{min-height:28px}
+:root[data-device="phone"][data-orient="portrait"] .cookie-stage{width:min(100%,136px);margin:6px auto var(--s1)}
+:root[data-device="phone"][data-orient="portrait"] .game{gap:var(--s2)}
 :root[data-device="phone"][data-orient="portrait"] .bhint{margin-bottom:0}
 :root[data-look][data-device="phone"][data-orient="portrait"] .mini{margin-top:var(--s2);gap:6px}
-:root[data-look][data-device="phone"][data-orient="portrait"] .mini>div{padding:5px 4px}
-:root[data-look][data-device="phone"][data-orient="portrait"] .mini dt{font-size:9.5px;line-height:1.25}
-:root[data-look][data-device="phone"][data-orient="portrait"] .mini dd{margin-top:1px;font-size:15px}
+:root[data-look][data-device="phone"][data-orient="portrait"] .mini>div{padding:4px}
+:root[data-look][data-device="phone"][data-orient="portrait"] .mini dt{font-size:9.5px;line-height:1.2}
+:root[data-look][data-device="phone"][data-orient="portrait"] .mini dd{margin-top:1px;font-size:14px;line-height:1.2}
 /* Werte der drei Kacheln auf einer Linie, auch wenn eine Beschriftung zwei Zeilen braucht */
 :root[data-look] .mini>div{display:flex;flex-direction:column;justify-content:space-between}
 

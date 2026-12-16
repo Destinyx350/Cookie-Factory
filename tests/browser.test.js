@@ -993,7 +993,10 @@ module.exports = async function browserTests(url) {
       const tb = document.querySelector('.tabs'), tbr = tb.getBoundingClientRect(), shown = [...tb.querySelectorAll('.tab')].filter(vis);
       const row = document.querySelector('#buildList .row'), bar = document.querySelector('.tabbar').getBoundingClientRect();
       const to = document.querySelector('.toasts'), tor = to.getBoundingClientRect();
-      return { chips: chips.map(e => e.id || e.className), rows: new Set(chips.map(e => e.offsetTop)).size, hdr: document.querySelector('header.top').getBoundingClientRect().height,
+      // rows of the wrapping chip line: an item starts a new row when it sits below everything placed so far
+      let rows = 0, bottom = -1e9;
+      chips.map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top).forEach(r => { if (r.top >= bottom - 1) { rows++; bottom = r.bottom; } else bottom = Math.max(bottom, r.bottom); });
+      return { chips: chips.map(e => e.id || e.className), rows, hdr: document.querySelector('header.top').getBoundingClientRect().height,
         row1: row ? row.getBoundingClientRect().top : 9999, sw: tb.scrollWidth, cw: tb.clientWidth, scrolls: tb.classList.contains('scrolls'), tabs: shown.length,
         inBar: shown.every(t => { const r = t.getBoundingClientRect(); return r.top >= tbr.top - 1 && r.bottom <= tbr.bottom + 1; }),
         barTop: bar.top, barFixed: getComputedStyle(document.querySelector('.tabbar')).position === 'fixed', toastBottom: tor.bottom - parseFloat(getComputedStyle(to).paddingBottom),
@@ -1019,7 +1022,12 @@ module.exports = async function browserTests(url) {
     let sm = await stageM(sp);
     check(sm.chips.includes('rvChip') && sm.chips.includes('qChip') && sm.rows <= 2, 'v73: the stage is tidy on a phone (the chips under the counter take at most 2 rows)', sm);
     check(sm.hdr <= 64, 'v73: the top bar fits in one row on a phone', sm.hdr);
-    check(sm.scrollY === 0 && sm.row1 < 844, 'v73: phone shows a building on the first screen', sm);
+    check(sm.scrollY === 0 && sm.barFixed && sm.row1 + 60 <= sm.barTop, 'v73: phone shows a building on the first screen (its name and price line above the tab bar)', sm);
+    // the row count is real: squeezed into a narrow column the same chips take 3 rows or more
+    await sp.evaluate(() => { document.getElementById('stChips').style.maxWidth = '150px'; });
+    const sq = await stageM(sp);
+    await sp.evaluate(() => { document.getElementById('stChips').style.maxWidth = ''; });
+    check(sq.rows >= 3, 'v73: the chip row wraps (squeezed to 150 px it takes 3 rows, so the 2-row checks mean something)', sq);
     check(sm.tabs >= 6 && sm.inBar && (sm.sw <= sm.cw + 1 || sm.scrolls), 'v73: every tab is reachable on a phone (one row, the bar scrolls with a fade when it is too wide)', sm);
     check(sm.barFixed && sm.toastBottom <= sm.barTop + 1, 'v73: messages stay above the phone tab bar', sm);
     const te = await tabEnds(sp);

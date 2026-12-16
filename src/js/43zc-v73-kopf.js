@@ -1,8 +1,8 @@
 /* ================= V73: Kopfzeile, Keks-Bereich und Reiterleiste ================= */
-/* Rand-Verlauf für Reihen, die wischen (Reiter, Chips unter dem Zähler), der gewählte Reiter rückt ins Bild,
+/* Rand-Verlauf, wenn die Reiterleiste wischt, der gewählte Reiter rückt ins Bild,
    und am Handy hochkant ein kleiner Zähler oben, sobald der große Zähler aus dem Bild gescrollt ist. */
 var v73KopfReady=false;
-const v73Rows=[document.querySelector('.tabs'),$id('stChips')].filter(Boolean);
+const v73Rows=[document.querySelector('.tabs')].filter(Boolean);
 const v73Still=()=>reduced||!!(mqRM&&mqRM.matches);
 function v73Cls(el,c,on){if(el.classList.contains(c)!==on) el.classList.toggle(c,on);}
 /* scrolls: breiter als sichtbar; fl/fr: links/rechts geht es weiter (dort blendet der Rand aus) */
@@ -24,7 +24,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(v73EdgeAll);v73Rows.forEac
 addEventListener('resize',v73EdgeAll);
 v73Rows.forEach(el=>{
   el.addEventListener('scroll',v73EdgeAll,{passive:true});
-  /* freigeschaltete Reiter, neue Chips, andere Sprache: neu messen */
+  /* freigeschaltete Reiter, andere Sprache: neu messen */
   new MutationObserver(ms=>{
     let sel=false;
     for(const m of ms){if(m.attributeName==='aria-selected'&&m.target.getAttribute('aria-selected')==='true') sel=true;}
