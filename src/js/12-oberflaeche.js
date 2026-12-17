@@ -1338,7 +1338,7 @@ B.forEach((b,i)=>{
     +'<span class="info"><span class="nm"><span class="nmt"></span><span class="own"></span></span>'
     +'<span class="mainl"><span class="main"></span><button type="button" class="binf" aria-expanded="false" aria-controls="bdet'+i+'">i</button></span>'
     +'<span class="bdet" id="bdet'+i+'"><span class="sub fl"></span><span class="sub st"></span></span></span>'
-    +'<button type="button" class="price"><span class="pv"></span><span class="pq"></span></button>';
+    +'<button type="button" class="price" aria-describedby="bdet'+i+'"><span class="pv"></span><span class="pq"></span></button>';
   els.buildList.appendChild(el);
   rows.push({el,info:el.querySelector('.info'),nmt:el.querySelector('.nmt'),own:el.querySelector('.own'),main:el.querySelector('.main'),inf:el.querySelector('.binf'),fl:el.querySelector('.fl'),st:el.querySelector('.st'),pb:el.querySelector('.price'),pv:el.querySelector('.pv'),pq:el.querySelector('.pq'),stSig:''});
 });

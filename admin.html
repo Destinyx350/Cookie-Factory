@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-F63BSjNO5RPtg2eIsWXjLBXEbKEbvs9uepBlPJ8+414='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-on9khS79b4RrEdOVVKfWiYlzVAuHG+o7RaSrj8+0Lks='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -2264,7 +2264,7 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 :root[data-look="light"][data-input="mouse"] #buildList .row:not(.locked):is(:hover,:focus-within) .bdet{background:#fff;box-shadow:var(--soft),0 8px 24px rgba(70,35,0,.14)}
 
 /* ---------- Preis als Kauf-Knopf ---------- */
-#buildList .row .price{justify-self:end;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:96px;max-width:100%;margin:0;padding:6px var(--s3);border-radius:var(--r-sm);border:1px solid var(--edge-2);background:var(--edge);color:var(--muted);font:700 14px/1.2 var(--font-body);font-variant-numeric:tabular-nums;text-align:center;white-space:normal;cursor:pointer;box-shadow:none;transition:transform var(--d-fast) var(--ease-out),background-color var(--d-fast),color var(--d-fast),box-shadow var(--d-mid) var(--ease-out)}
+#buildList .row .price{position:relative;z-index:1;justify-self:end;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:96px;max-width:100%;margin:0;padding:6px var(--s3);border-radius:var(--r-sm);border:1px solid var(--edge-2);background:var(--edge);color:var(--muted);font:700 14px/1.2 var(--font-body);font-variant-numeric:tabular-nums;text-align:center;white-space:normal;cursor:pointer;box-shadow:none;transition:transform var(--d-fast) var(--ease-out),background-color var(--d-fast),color var(--d-fast),box-shadow var(--d-mid) var(--ease-out)}
 #buildList .row .price .pv{display:block;max-width:100%;overflow-wrap:anywhere}
 #buildList .row .price .pv::before{content:"";display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 34% 36%,#5a3a22 0 1.3px,transparent 1.8px),radial-gradient(circle at 66% 58%,#5a3a22 0 1.3px,transparent 1.8px),radial-gradient(circle at 40% 72%,#5a3a22 0 1px,transparent 1.5px),#e0b57a;box-shadow:inset 0 0 0 1px rgba(120,70,20,.45)}
 #buildList .row .price .pq{max-width:100%;overflow-wrap:anywhere;font-size:11px;font-weight:600;color:inherit;opacity:.8}
@@ -2316,9 +2316,9 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 }
 
 /* Aufploppen beim Öffnen: nur das Fenster selbst (nie .store), Füllung backwards; das Schließen (V66 .ovout) bleibt wie es ist */
-.overlay:not([hidden]):not(.ovout)>.dlg{animation:v73pop var(--d-mid) var(--ease-pop) backwards}
+.overlay:not([hidden]):not(.ovout)>.dlg{animation:v73dlgpop var(--d-mid) var(--ease-pop) backwards}
 #rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:v73rwpop 420ms var(--ease-pop) backwards}
-@keyframes v73pop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes v73dlgpop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
 @keyframes v73rwpop{0%{opacity:0;transform:scale(.82)}55%{opacity:1}to{opacity:1;transform:none}}
 
 /* Effekte über dem abgedunkelten Hintergrund (Fenster liegen bei 90–130) */
@@ -2402,6 +2402,7 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 #setOv input[type=checkbox]:checked{background-color:var(--accent);background-position:calc(100% - 2px) 50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 #setOv input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #setOv input[type=checkbox]:disabled{opacity:.45;cursor:default}
+@media (forced-colors:active){#setOv input[type=checkbox]{-webkit-appearance:auto;appearance:auto;background:none;box-shadow:none}}
 #setOv .tabcfg input[type=checkbox]{width:38px;height:22px;background-size:18px 18px}
 /* Geräte-Schalter: passt immer ins Fenster (am Handy hochkant 2 × 2) */
 #setOv #devSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:460px;box-sizing:border-box}
@@ -6028,7 +6029,7 @@ B.forEach((b,i)=>{
     +'<span class="info"><span class="nm"><span class="nmt"></span><span class="own"></span></span>'
     +'<span class="mainl"><span class="main"></span><button type="button" class="binf" aria-expanded="false" aria-controls="bdet'+i+'">i</button></span>'
     +'<span class="bdet" id="bdet'+i+'"><span class="sub fl"></span><span class="sub st"></span></span></span>'
-    +'<button type="button" class="price"><span class="pv"></span><span class="pq"></span></button>';
+    +'<button type="button" class="price" aria-describedby="bdet'+i+'"><span class="pv"></span><span class="pq"></span></button>';
   els.buildList.appendChild(el);
   rows.push({el,info:el.querySelector('.info'),nmt:el.querySelector('.nmt'),own:el.querySelector('.own'),main:el.querySelector('.main'),inf:el.querySelector('.binf'),fl:el.querySelector('.fl'),st:el.querySelector('.st'),pb:el.querySelector('.price'),pv:el.querySelector('.pv'),pq:el.querySelector('.pq'),stSig:''});
 });
@@ -13490,11 +13491,15 @@ function v73TabShow(){
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(v73EdgeAll);v73Rows.forEach(el=>ro.observe(el));}
 addEventListener('resize',v73EdgeAll);
+if(window.ResizeObserver){const ro2=new ResizeObserver(v73EdgeAll);v73Rows.forEach(el=>el.querySelectorAll('.tab').forEach(t=>ro2.observe(t)));}   /* ein breiterer Zähler ändert die Reiterbreite */
 v73Rows.forEach(el=>{
   el.addEventListener('scroll',v73EdgeAll,{passive:true});
   /* freigeschaltete Reiter, andere Sprache: neu messen */
+  const inBadge=n=>{const e=n&&n.nodeType===1?n:n&&n.parentElement;return !!(e&&e.closest('.badge,.dot'));};
   new MutationObserver(ms=>{
     let sel=false;
+    ms=ms.filter(m=>!inBadge(m.target));   /* render() schreibt die Zähler ständig neu: nur Reiter selbst zählen */
+    if(!ms.length) return;
     for(const m of ms){if(m.attributeName==='aria-selected'&&m.target.getAttribute('aria-selected')==='true') sel=true;}
     v73EdgeAll();if(sel) requestAnimationFrame(v73TabShow);
   }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','style','aria-selected']});
@@ -13650,7 +13655,7 @@ const tabInk=document.createElement('i');tabInk.id='tabInk';tabInk.setAttribute(
       lastSel=t;
     };
     const q=()=>{if(!raf) raf=requestAnimationFrame(place);};
-    new MutationObserver(q).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden','class']});
+    new MutationObserver(ms=>{if(ms.some(m=>!m.target.closest('.badge,.dot'))) q();}).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden','class']});
     if(window.ResizeObserver){const ro=new ResizeObserver(q);ro.observe(row);tabs.forEach(t=>ro.observe(t));}
     addEventListener('resize',q);
     new MutationObserver(q).observe(document.documentElement,{attributes:true,attributeFilter:['data-device','data-orient','data-look']});

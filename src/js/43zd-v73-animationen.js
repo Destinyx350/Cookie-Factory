@@ -118,7 +118,7 @@ const tabInk=document.createElement('i');tabInk.id='tabInk';tabInk.setAttribute(
       lastSel=t;
     };
     const q=()=>{if(!raf) raf=requestAnimationFrame(place);};
-    new MutationObserver(q).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden','class']});
+    new MutationObserver(ms=>{if(ms.some(m=>!m.target.closest('.badge,.dot'))) q();}).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden','class']});
     if(window.ResizeObserver){const ro=new ResizeObserver(q);ro.observe(row);tabs.forEach(t=>ro.observe(t));}
     addEventListener('resize',q);
     new MutationObserver(q).observe(document.documentElement,{attributes:true,attributeFilter:['data-device','data-orient','data-look']});

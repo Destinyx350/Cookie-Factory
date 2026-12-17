@@ -22,11 +22,15 @@ function v73TabShow(){
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(v73EdgeAll);v73Rows.forEach(el=>ro.observe(el));}
 addEventListener('resize',v73EdgeAll);
+if(window.ResizeObserver){const ro2=new ResizeObserver(v73EdgeAll);v73Rows.forEach(el=>el.querySelectorAll('.tab').forEach(t=>ro2.observe(t)));}   /* ein breiterer Zähler ändert die Reiterbreite */
 v73Rows.forEach(el=>{
   el.addEventListener('scroll',v73EdgeAll,{passive:true});
   /* freigeschaltete Reiter, andere Sprache: neu messen */
+  const inBadge=n=>{const e=n&&n.nodeType===1?n:n&&n.parentElement;return !!(e&&e.closest('.badge,.dot'));};
   new MutationObserver(ms=>{
     let sel=false;
+    ms=ms.filter(m=>!inBadge(m.target));   /* render() schreibt die Zähler ständig neu: nur Reiter selbst zählen */
+    if(!ms.length) return;
     for(const m of ms){if(m.attributeName==='aria-selected'&&m.target.getAttribute('aria-selected')==='true') sel=true;}
     v73EdgeAll();if(sel) requestAnimationFrame(v73TabShow);
   }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','style','aria-selected']});

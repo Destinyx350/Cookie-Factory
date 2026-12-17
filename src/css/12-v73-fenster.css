@@ -18,9 +18,9 @@
 }
 
 /* Aufploppen beim Öffnen: nur das Fenster selbst (nie .store), Füllung backwards; das Schließen (V66 .ovout) bleibt wie es ist */
-.overlay:not([hidden]):not(.ovout)>.dlg{animation:v73pop var(--d-mid) var(--ease-pop) backwards}
+.overlay:not([hidden]):not(.ovout)>.dlg{animation:v73dlgpop var(--d-mid) var(--ease-pop) backwards}
 #rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:v73rwpop 420ms var(--ease-pop) backwards}
-@keyframes v73pop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes v73dlgpop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
 @keyframes v73rwpop{0%{opacity:0;transform:scale(.82)}55%{opacity:1}to{opacity:1;transform:none}}
 
 /* Effekte über dem abgedunkelten Hintergrund (Fenster liegen bei 90–130) */
@@ -104,6 +104,7 @@
 #setOv input[type=checkbox]:checked{background-color:var(--accent);background-position:calc(100% - 2px) 50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 #setOv input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #setOv input[type=checkbox]:disabled{opacity:.45;cursor:default}
+@media (forced-colors:active){#setOv input[type=checkbox]{-webkit-appearance:auto;appearance:auto;background:none;box-shadow:none}}
 #setOv .tabcfg input[type=checkbox]{width:38px;height:22px;background-size:18px 18px}
 /* Geräte-Schalter: passt immer ins Fenster (am Handy hochkant 2 × 2) */
 #setOv #devSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:460px;box-sizing:border-box}

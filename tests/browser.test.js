@@ -1067,6 +1067,15 @@ module.exports = async function browserTests(url) {
       check(de.ok, 'v73: the last tab on ' + dev + ' can be seen fully', de);
       await dp.evaluate(() => window.scrollTo(0, 2000)); await dp.waitForTimeout(500);
       check(!(await dp.isVisible('#v73Mini')), 'v73: the mini counter is only for phones held upright (' + dev + ')');
+      // the enlarged ⓘ hit area must not cover the edge of the buy button; with a fine mouse the buy button points at the details
+      await dp.evaluate(() => { document.querySelector('.tab[data-tab="build"]').click(); window.scrollTo(0, 0); }); await dp.waitForTimeout(300);
+      const hit = await dp.evaluate(() => {
+        const row = document.querySelector('#buildList .row:not(.locked)'), pr = row.querySelector('.price'); pr.scrollIntoView({ block: 'center' });
+        const r = pr.getBoundingClientRect(), pts = [[r.right - 12, r.bottom - 2], [r.right - 2, r.bottom - 12]].map(([x, y]) => document.elementFromPoint(x, y)), e = pts.find(q => !q || !pr.contains(q)) || pts[0];
+        return { hit: e ? (e.className || e.tagName) : null, ok: !!e && pr.contains(e), desc: pr.getAttribute('aria-describedby'), det: !!(pr.getAttribute('aria-describedby') && document.getElementById(pr.getAttribute('aria-describedby'))) };
+      });
+      check(hit.ok, 'v73: the bottom-right corner of the buy button is the button on ' + dev, hit);
+      check(hit.det, 'v73: the buy button points at the card details (aria-describedby) on ' + dev, hit);
       await dctx.close();
     }
     // building cards (v73 task 5): one main number, details on demand, a real buy button, compact controls, long text fits
@@ -1198,6 +1207,11 @@ module.exports = async function browserTests(url) {
       check(rs.open && /Come back tomorrow/.test(rs.title) && /pop/.test(rs.anim) && rs.kind !== 'reward', 'v73: the reward window opens with a pop', rs);
       check(rs.btn === 'OK' && rs.conf === 0 && rs.glow === 'none', 'v73: a notice in the reward window is calm (OK button, no glow, no confetti)', rs);
       await np.click('#rwClose'); await np.waitForTimeout(250);
+      // dialogs fade in: the opening keyframe of the Settings window starts at opacity 0 (a duplicate keyframe name once replaced it with the popShine one)
+      await np.click('#setBtn');
+      const dk = await np.evaluate(() => { const an = document.querySelector('#setOv>.dlg').getAnimations().map(x => ({ n: x.animationName, kf: x.effect.getKeyframes()[0] })); return an.map(x => ({ n: x.n, op: x.kf.opacity })); });
+      check(dk.length > 0 && dk.some(x => /^v73/.test(x.n) && +x.op === 0), 'v73: the Settings window opens with a fade (first keyframe has opacity 0)', dk);
+      await np.click('#setClose'); await np.waitForTimeout(250);
       await np.emulateMedia({ reducedMotion: 'reduce' });
       await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
       check(rs.open && rs.anim === 'none', 'v73: with reduced motion the window opens without the pop', rs);
