@@ -72,9 +72,10 @@ function confetti(n){
     anim(c,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+(innerHeight+40)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:dur,delay:rand(0,400),easing:'cubic-bezier(.3,.6,.6,1)',fill:'backwards'},()=>{c.remove();confN--;});
   }
 }
+/* V73: wackelt nur den Keks-Bereich (.stage). .wrap enthält .store mit der festen Reiterleiste am Handy, die sonst mitspringt. */
 function shake(){
-  if(!fxOk()||S.opt.shake===false) return;
-  const w=document.querySelector('.wrap');
+  if(!fxOk()||S.opt.shake===false||(v73Ready&&!animOk())) return;
+  const w=els.stage;
   anim(w,[{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(6px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(3px,-1px)'},{transform:'translate(0,0)'}],{duration:420,easing:'ease-out'});
 }
 function burst(x,y,n){
@@ -1370,7 +1371,8 @@ function buyRow(r,quiet){
   undoBegin();
   S.cookies-=cost;S.b[i]+=n;S.bought+=n;undoAdd(cost);recalc();render();snd('buy');
   buyFx(r,Math.floor((S.b[i]-n)/10)<Math.floor(S.b[i]/10));bump(r);anim(rows[i].own,[{transform:'scale(1)'},{transform:'scale(1.7)',color:'#f1b24a',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
-  const rc=r.getBoundingClientRect();crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  const rc=r.getBoundingClientRect();if(!(v73Ready&&animOk())) crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  if(v73Ready) v73Bought(r,n);
   return true;
 }
 let holdT=null,holdI=null,holdUsed=false;
@@ -1416,8 +1418,9 @@ function updBuild(){
       return;
     }
     r.pb.disabled=false;
-    const n=amountN(i),cost=buyCost(i,n);
+    const n=amountN(i),cost=buyCost(i,n),was=r.el.classList.contains('can');
     r.el.classList.toggle('can',S.cookies>=cost);
+    if(!was&&S.cookies>=cost&&v73Ready) v73Afford(r.el);
     r.nmt.textContent=tx(b.name);
     r.own.textContent=S.b[i]>0?S.b[i]:'';
     {const fl=tx(b.flavor);if(r.fl.textContent!==fl) r.fl.textContent=fl;}
@@ -1470,6 +1473,7 @@ els.upList.addEventListener('click',e=>{
   const rc=r.getBoundingClientRect();
   if(fxOk()) upFx(r);
   undoBegin();S.cookies-=u.cost;S.up[u.id]=1;undoAdd(u.cost);recalc();render();snd('buy');
+  if(v73Ready) v73KpsBump();
   if(!fxOk()) burst(rc.left+34,rc.top+rc.height/2,10);flash(.12,500);
 });
 const UPCATS=[['all','Alle','All'],['build','Gebäude','Buildings'],['prod','Produktion','Production'],['click','Klick','Click'],['gold','Gold','Gold'],['world','Welt','World'],['hero','Held','Hero'],['fr','Filialen','Stores'],['work','Helfer','Helpers'],['special','Spezial','Special']];

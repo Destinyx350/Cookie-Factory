@@ -10,6 +10,7 @@ function ckFrame(ts){
 requestAnimationFrame(ckFrame);
 function render(){
   if(document.hidden||S.opt.eco) els.count.textContent=fmt(S.cookies);
+  if(v73Ready) countPulse();
   els.kps.textContent=fmtRate(C.kps);
   els.perClick.textContent=fmtRate(C.click);
   els.run.textContent=fmt(S.run);

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-aAxQE+uBpLpmycmJR5GUwPwKPgvsKsQGu817V3J6wzU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-JFXfC4D1llbi7SUvsQnSYlfB42fPdhK2vDlich0uN3Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -2133,8 +2133,6 @@ html{-webkit-tap-highlight-color:transparent}
 :root[data-look][data-device="tablet"] .tab{min-width:48px;padding:6px var(--s1) 8px;font-size:12.5px}
 :root[data-look]:not([data-look="light"]) .tab[aria-selected="true"]{background:color-mix(in srgb,#fff 9%,transparent);color:var(--accent)}
 :root[data-look]:not([data-look="light"]) .tab:not([aria-selected="true"]) .tico{filter:saturate(.55);opacity:.72}
-:root[data-look] .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:var(--accent)}
-:root[data-look="light"] .tab[aria-selected="true"]::after{background:var(--v73-plum)}
 /* Abzeichen: Zahl oder Punkt oben rechts am Symbol, „Neu“ als grüner Punkt oben links, nie über dem Symbol */
 :root[data-look] .tab .badge,:root[data-look] .tab .dot,:root[data-look] .tab .tnew{position:absolute;top:2px;margin:0;transform:none;box-sizing:border-box;border:2px solid var(--panel)}
 :root[data-look] .tab .badge{left:calc(50% + 5px);right:auto;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#ef4b5f;color:#fff;font:700 10.5px/15px var(--font-body)}
@@ -2335,12 +2333,18 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 #rwOv[data-kind="reward"] .rwburst::before{content:"";position:absolute;inset:-30px;z-index:-1;border-radius:50%;
   background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--accent) 52%,transparent) 0 9deg,transparent 9deg 30deg);
   -webkit-mask:radial-gradient(closest-side,#000 28%,transparent 100%);mask:radial-gradient(closest-side,#000 28%,transparent 100%);
-  animation:v73rays 16s linear infinite}
+  animation:v73rays 2.8s var(--ease-out) backwards}
 #rwOv[data-kind="reward"] .rwburst::after{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:50%;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 70%,#fff 30%),color-mix(in srgb,var(--accent) 28%,transparent) 62%,transparent);
   animation:v73glow 520ms var(--ease-out) backwards}
-@keyframes v73rays{to{transform:rotate(360deg)}}
+/* Die Strahlen drehen beim Öffnen einmal aus und bleiben dann stehen (kein Dauerdrehen). rwReveal() schaltet .rwgo um:
+   der andere Animationsname startet Strahlen und Glanz neu, wenn eine zweite Belohnung im offenen Fenster kommt. */
+#rwOv.rwgo[data-kind="reward"] .rwburst::before{animation-name:v73raysB}
+#rwOv.rwgo[data-kind="reward"] .rwburst::after{animation-name:v73glowB}
+@keyframes v73rays{from{opacity:0;transform:rotate(-160deg) scale(.7)}30%{opacity:1}to{opacity:1;transform:none}}
+@keyframes v73raysB{from{opacity:0;transform:rotate(-160deg) scale(.7)}30%{opacity:1}to{opacity:1;transform:none}}
 @keyframes v73glow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes v73glowB{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 #rwOv[data-kind="reward"] #rwBody>p>b{display:inline-block;margin-top:var(--s1);padding:var(--s2) var(--s3);border-radius:var(--r-md);
   font:700 17px/1.35 var(--font-display);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 #rwOv[data-kind="reward"] .rwline{background:color-mix(in srgb,var(--accent) 9%,var(--panel-2));border-color:color-mix(in srgb,var(--accent) 30%,transparent);animation:v73tile var(--d-mid) var(--ease-out) backwards}
@@ -2425,6 +2429,59 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
   #rwOv .rwburst,#rwOv[data-kind="reward"] .rwburst::before,#rwOv[data-kind="reward"] .rwburst::after,#rwOv[data-kind="reward"] .rwline{animation:none}
   #setOv input[type=checkbox]{transition:none}
 }
+
+/* ================= V73: Animationen (Kaufen, Reiter, Hüpfer, ruhigere Übergänge) ================= */
+/* Nur Tokens aus 09-v73-basis.css: --ease-out, --ease-pop, --d-fast, --d-mid.
+   Nie transform auf .wrap, .game oder .store (dort hängt am Handy die feste Reiterleiste); alles aus mit data-motion="off" (Hauptschalter in 03). */
+
+/* Laden und Reiterwechsel: .store bekommt gar keine Animation, die Reiterflächen blenden nur ein (keine Verschiebung, kein Zoom) */
+.game>.store{animation:none}
+:root[data-look] .pane:not([hidden]),:root[data-look] .pane.panein{animation:v73fade var(--d-mid) var(--ease-out) backwards}
+@keyframes v73fade{from{opacity:0}to{opacity:1}}
+/* Zeilen springen nur beim ersten Aufbau herein (danach .v73calm), nicht bei jedem Reiterwechsel noch einmal; neue Zeilen kommen weich dazu */
+#buildList.v73calm>.row,#upList.v73calm>.row{animation:none}
+#buildList>.row.rowin{animation:v73rise var(--d-mid) var(--ease-out) backwards}
+@keyframes v73rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Glanz-Hüpfer (popShine): kurz größer, ein Ring in der Akzentfarbe läuft nach außen; Zeilen und Erfolge mit Lichtstreifen */
+.pop,#upList>.row.pop,#achGrid>.ach.pop{animation:v73pop 420ms var(--ease-pop)}
+:root[data-look] .toast.pop:not(.tout){animation:v73pop 420ms var(--ease-pop)}
+@keyframes v73pop{
+  0%{transform:scale(.94);outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:0}
+  45%{transform:scale(1.035)}
+  100%{transform:none;outline:2px solid transparent;outline-offset:9px}}
+.row.pop::before,.ach.pop::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,244,214,.42) 50%,transparent 65%) no-repeat;background-size:250% 100%;
+  animation:v73shine 640ms var(--ease-out) 80ms backwards}
+:root[data-look="light"] .row.pop::before,:root[data-look="light"] .ach.pop::before{background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%)}
+@keyframes v73shine{from{background-position:120% 0}to{background-position:-20% 0}}
+/* Preis wird bezahlbar: kleiner, schneller Hüpfer am Preis-Knopf */
+#buildList .row .price.pop{animation:v73popS 240ms var(--ease-pop)}
+@keyframes v73popS{0%{transform:scale(.92);box-shadow:0 0 0 0 color-mix(in srgb,var(--good,#4caf7a) 55%,transparent)}50%{transform:scale(1.06)}100%{transform:none;box-shadow:0 0 0 8px transparent}}
+/* „pro Sekunde“ nach einem Kauf */
+.stage .kps.pop{animation:v73popK var(--d-mid) var(--ease-pop)}
+@keyframes v73popK{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:none}}
+
+/* Großer Zähler: Puls bei einem großen Sprung (countPulse) */
+.count.v73pulse{animation:v73pulse 520ms var(--ease-out)}
+@keyframes v73pulse{0%{transform:none}30%{transform:scale(1.09);text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}100%{transform:none}}
+
+/* Fliegende Kekse: kleine Kekse aus Verläufen (kein Bild), fest über allem außer den Fenstern */
+.fly{position:fixed;left:0;top:0;z-index:62;width:16px;height:16px;margin:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle at 32% 36%,#4a2a14 0 1.6px,transparent 2.1px),radial-gradient(circle at 66% 58%,#4a2a14 0 1.8px,transparent 2.3px),radial-gradient(circle at 58% 26%,#4a2a14 0 1.2px,transparent 1.7px),radial-gradient(circle at 36% 70%,#4a2a14 0 1.2px,transparent 1.7px),radial-gradient(circle at 38% 34%,#f6cd88,#cf8f43 70%,#b0712f);
+  box-shadow:0 2px 5px rgba(40,20,0,.35);transform:translate(-50%,-50%)}
+
+/* Reiter-Strich: gleitet unter den offenen Reiter (left/width), nur der Strich bewegt sich */
+:root[data-look] .store .tabbar>.tabs[role="tablist"]{position:relative}
+#tabInk{position:absolute;z-index:2;left:0;top:0;width:0;height:3px;border-radius:3px;background:var(--accent);pointer-events:none;
+  transition:left var(--d-mid) var(--ease-out),width var(--d-mid) var(--ease-out),opacity var(--d-fast) linear}
+:root[data-look="light"] #tabInk{background:var(--v73-plum)}
+#tabInk.v73i0{transition:none}
+/* kleiner Hüpfer am Symbol des gewählten Reiters */
+:root[data-look] .tab[aria-selected="true"] .tico.v73tick{animation:v73tick var(--d-mid) var(--ease-pop)}
+@keyframes v73tick{0%{transform:scale(.88)}55%{transform:scale(1.12)}100%{transform:none}}
+
+[data-motion="off"] #tabInk{transition:none}
 
 </style>
 
@@ -2930,7 +2987,7 @@ const SUF={
   en:[[1e24,'septillion'],[1e21,'sextillion'],[1e18,'quintillion'],[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']]
 };
 function group(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='de'?'.':',');}
-const DEFOPT=()=>({num:'short',fs:1,acc:'orange',title:false,eco:false,ask:true,as:30,sn:{click:true,buy:true,gold:true,ach:true,other:true,ui:true},mus:1,trk:'auto',bgm:true,m24:1,ntf:'all',ntfT:5,ntfB:true,motion:'on',start:true,upc:true,shake:true,vib:true});
+const DEFOPT=()=>({num:'short',fs:1,acc:'orange',title:false,eco:false,ask:true,as:30,sn:{click:true,buy:true,gold:true,ach:true,other:true,ui:true},mus:1,trk:'auto',bgm:true,m24:1,ntf:'all',ntfT:5,ntfB:true,motion:'sys',start:true,upc:true,shake:true,vib:true});
 let numMode='short';
 const TRK_OK=['bake','market','night','adv','boss','stars','fest'];
 /* Zahlenformate einmal bauen und wiederverwenden: toLocaleString mit Optionen baut sonst jedes Mal ein neues. */
@@ -4385,7 +4442,7 @@ function sanitize(o){
   if(spent>s.chips) s.chips=spent;
   if(o.opt&&typeof o.opt==='object'){s.opt.fx=o.opt.fx!==false;if(o.opt.lang==='de'||o.opt.lang==='en') s.opt.lang=o.opt.lang;if(SKINS.some(k=>k.id===o.opt.skin)) s.opt.skin=o.opt.skin;s.opt.news=Math.floor(num(o.opt.news));if([0,1,2].includes(o.opt.vol)) s.opt.vol=o.opt.vol;if(['dark','light','auto'].includes(o.opt.look)) s.opt.look=o.opt.look;s.opt.compact=!!o.opt.compact;
     {const q=o.opt,d=DEFOPT();if(['short','long','sci'].includes(q.num)) s.opt.num=q.num;if([0,1,2].includes(q.fs)) s.opt.fs=q.fs;if(['orange','blue','teal','purple','pink'].includes(q.acc)) s.opt.acc=q.acc;
-     s.opt.title=!!q.title;s.opt.vib=q.vib!==false;s.opt.eco=!!q.eco;s.opt.g3d=q.g3d!==false;s.opt.hc=!!q.hc;s.opt.ask=q.ask!==false;if([10,30,60].includes(q.as)) s.opt.as=q.as;if([0,1,2].includes(q.mus)) s.opt.mus=q.mus;if(q.trk==='auto'||TRK_OK.includes(q.trk)) s.opt.trk=q.trk;if(!q.m24) s.opt.mus=Math.max(1,s.opt.mus);s.opt.m24=1;if(['all','imp','off'].includes(q.ntf)) s.opt.ntf=q.ntf;if([3,5,8].includes(q.ntfT)) s.opt.ntfT=q.ntfT;s.opt.ntfB=q.ntfB!==false;if(['on','sys','off'].includes(q.motion)) s.opt.motion=q.motion;s.opt.start=q.start!==false;s.opt.shake=q.shake!==false;s.opt.upc=q.upc!==false;s.opt.bgm=q.bgm!==false;
+     s.opt.title=!!q.title;s.opt.vib=q.vib!==false;s.opt.eco=!!q.eco;s.opt.g3d=q.g3d!==false;s.opt.hc=!!q.hc;s.opt.ask=q.ask!==false;if([10,30,60].includes(q.as)) s.opt.as=q.as;if([0,1,2].includes(q.mus)) s.opt.mus=q.mus;if(q.trk==='auto'||TRK_OK.includes(q.trk)) s.opt.trk=q.trk;if(!q.m24) s.opt.mus=Math.max(1,s.opt.mus);s.opt.m24=1;if(['all','imp','off'].includes(q.ntf)) s.opt.ntf=q.ntf;if([3,5,8].includes(q.ntfT)) s.opt.ntfT=q.ntfT;s.opt.ntfB=q.ntfB!==false;/* V73: „An“ zählt nur, wenn es der Spieler selbst gewählt hat (motv); das alte Standard-„An“ folgt jetzt dem System */if(['sys','off'].includes(q.motion)||(q.motion==='on'&&q.motv===1)) s.opt.motion=q.motion;if(q.motv===1) s.opt.motv=1;s.opt.start=q.start!==false;s.opt.shake=q.shake!==false;s.opt.upc=q.upc!==false;s.opt.bgm=q.bgm!==false;
      if(q.sn&&typeof q.sn==='object') Object.keys(d.sn).forEach(k=>{s.opt.sn[k]=q.sn[k]!==false;});}if(o.opt.cd&&typeof o.opt.cd==='object'){const q=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(num(v))));s.opt.cd={d:q(o.opt.cd.d,DOUGHS.length),c:q(o.opt.cd.c,CHIPS.length),g:q(o.opt.cd.g,GLAZES.length),t:q(o.opt.cd.t,TOPS.length)};}}
   if(o.admin&&typeof o.admin==='object'){
     const cl=(v,lo,hi,d)=>(typeof v==='number'&&isFinite(v))?Math.min(hi,Math.max(lo,v)):d;
@@ -4684,9 +4741,10 @@ function confetti(n){
     anim(c,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+(innerHeight+40)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:dur,delay:rand(0,400),easing:'cubic-bezier(.3,.6,.6,1)',fill:'backwards'},()=>{c.remove();confN--;});
   }
 }
+/* V73: wackelt nur den Keks-Bereich (.stage). .wrap enthält .store mit der festen Reiterleiste am Handy, die sonst mitspringt. */
 function shake(){
-  if(!fxOk()||S.opt.shake===false) return;
-  const w=document.querySelector('.wrap');
+  if(!fxOk()||S.opt.shake===false||(v73Ready&&!animOk())) return;
+  const w=els.stage;
   anim(w,[{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(6px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(3px,-1px)'},{transform:'translate(0,0)'}],{duration:420,easing:'ease-out'});
 }
 function burst(x,y,n){
@@ -5982,7 +6040,8 @@ function buyRow(r,quiet){
   undoBegin();
   S.cookies-=cost;S.b[i]+=n;S.bought+=n;undoAdd(cost);recalc();render();snd('buy');
   buyFx(r,Math.floor((S.b[i]-n)/10)<Math.floor(S.b[i]/10));bump(r);anim(rows[i].own,[{transform:'scale(1)'},{transform:'scale(1.7)',color:'#f1b24a',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
-  const rc=r.getBoundingClientRect();crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  const rc=r.getBoundingClientRect();if(!(v73Ready&&animOk())) crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  if(v73Ready) v73Bought(r,n);
   return true;
 }
 let holdT=null,holdI=null,holdUsed=false;
@@ -6028,8 +6087,9 @@ function updBuild(){
       return;
     }
     r.pb.disabled=false;
-    const n=amountN(i),cost=buyCost(i,n);
+    const n=amountN(i),cost=buyCost(i,n),was=r.el.classList.contains('can');
     r.el.classList.toggle('can',S.cookies>=cost);
+    if(!was&&S.cookies>=cost&&v73Ready) v73Afford(r.el);
     r.nmt.textContent=tx(b.name);
     r.own.textContent=S.b[i]>0?S.b[i]:'';
     {const fl=tx(b.flavor);if(r.fl.textContent!==fl) r.fl.textContent=fl;}
@@ -6082,6 +6142,7 @@ els.upList.addEventListener('click',e=>{
   const rc=r.getBoundingClientRect();
   if(fxOk()) upFx(r);
   undoBegin();S.cookies-=u.cost;S.up[u.id]=1;undoAdd(u.cost);recalc();render();snd('buy');
+  if(v73Ready) v73KpsBump();
   if(!fxOk()) burst(rc.left+34,rc.top+rc.height/2,10);flash(.12,500);
 });
 const UPCATS=[['all','Alle','All'],['build','Gebäude','Buildings'],['prod','Produktion','Production'],['click','Klick','Click'],['gold','Gold','Gold'],['world','Welt','World'],['hero','Held','Hero'],['fr','Filialen','Stores'],['work','Helfer','Helpers'],['special','Spezial','Special']];
@@ -7255,6 +7316,7 @@ document.getElementById('lookSeg').addEventListener('click',e=>{
 document.getElementById('compactChk').addEventListener('change',e=>{S.opt.compact=e.target.checked;render();});
 {
   const seg=(id,k,num)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b) return;S.opt[k]=num?+b.dataset.v:b.dataset.v;rebuildAll();save();});
+  document.getElementById('motSeg').addEventListener('click',e=>{if(e.target.closest('[data-v]')) S.opt.motv=1;},true);   /* V73: selbst gewählt */
   seg('numSeg','num');seg('motSeg','motion');seg('ntfSeg','ntf');seg('ntfTSeg','ntfT',1);
   document.getElementById('ntfTest').addEventListener('click',()=>{toast(S.opt.ntf==='off'?tt('Test: Meldungen sind aus – diese siehst du nur, weil du sie testest.','Test: Notifications are off – you only see this because you are testing.'):tt('Test: So sieht eine Meldung aus.','Test: This is how a notification looks.'),false,true);});seg('fsSeg','fs',1);seg('accSeg','acc');seg('asSeg','as',1);
   document.getElementById('trkList').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(!b) return;S.opt.trk=b.dataset.trk;if(!S.opt.mus) S.opt.mus=1;getCtx();render();save();});
@@ -8943,6 +9005,7 @@ function ckFrame(ts){
 requestAnimationFrame(ckFrame);
 function render(){
   if(document.hidden||S.opt.eco) els.count.textContent=fmt(S.cookies);
+  if(v73Ready) countPulse();
   els.kps.textContent=fmtRate(C.kps);
   els.perClick.textContent=fmtRate(C.click);
   els.run.textContent=fmt(S.run);
@@ -13445,16 +13508,143 @@ new MutationObserver(()=>{v73MiniSet(v73CountOut);v73EdgeAll();}).observe(docume
 v73Mini.addEventListener('click',()=>{$id('stage').scrollIntoView({block:'start',behavior:v73Still()?'instant':'smooth'});});
 v73KopfReady=true;
 
-/* ======================= V73: Animationen (Fenster, Belohnungen) ======================= */
+/* ======================= V73: Animationen (Fenster, Belohnungen, Kaufen, Reiter) ======================= */
 var v73Ready=false;
 
+/* ---------- Ein Schalter für Bewegung ----------
+   animOk(): aus bei „Animationen: Aus“ (data-motion="off") und wenn das Gerät „weniger Bewegung“ will.
+   Nur wer selbst „An“ gewählt hat, bekommt sie trotz Systemeinstellung (S.opt.motion 'on' mit motv, siehe sanitize). */
+const MOT={out:'cubic-bezier(.2,.8,.2,1)',pop:'cubic-bezier(.3,1.5,.5,1)',fast:140,mid:260};   /* wie --ease-out, --ease-pop, --d-fast, --d-mid */
+function animOk(){
+  if(document.documentElement.dataset.motion==='off') return false;
+  return !(mqRM&&mqRM.matches)||(!!S&&!!S.opt&&S.opt.motion==='on');
+}
+/* Systemeinstellung geändert: „Wie System“ folgt sofort */
+if(mqRM){const f=()=>{try{applyLook();}catch(e){}};if(mqRM.addEventListener) mqRM.addEventListener('change',f);else if(mqRM.addListener) mqRM.addListener(f);}
+
+/* ---------- Glanz-Hüpfer ----------
+   .pop spielt einmal (CSS 13-v73-animationen.css) und geht bei animationend wieder weg.
+   Unsichtbare Elemente (Reiter zu) behalten .pop, bis sie erscheinen: dann spielt der Hüpfer dort. */
+function popShine(el){
+  if(!el||!animOk()) return;
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  if(!el._v73pop){el._v73pop=1;el.addEventListener('animationend',e=>{if(e.target===el&&/^v73pop/.test(e.animationName)) el.classList.remove('pop');});}
+}
+
+/* ---------- Fliegende Kekse ----------
+   Kleine Kekse fliegen beim Kauf vom Preis-Knopf in einem Bogen zum Gebäude-Symbol.
+   Feste Elemente direkt in <body> (nie in .store), höchstens FLY_MAX gleichzeitig, jedes nach ≤ 900 ms weg. */
+const FLY_MAX=12;let flyLive=0;
+function flyCookies(fromEl,toEl,n){
+  if(!fromEl||!toEl||document.hidden||!animOk()||!fxOk()) return;
+  n=Math.min(Math.floor(n)||0,FLY_MAX-flyLive);if(n<=0) return;
+  const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+  if(!(a.width||a.height)||!(b.width||b.height)) return;
+  const x0=a.left+a.width/2,y0=a.top+a.height/2,dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;
+  for(let k=0;k<n;k++){
+    flyLive++;
+    const f=document.createElement('i');f.className='fly';f.setAttribute('aria-hidden','true');
+    f.style.left=x0+'px';f.style.top=y0+'px';
+    document.body.appendChild(f);
+    /* Bogen (quadratische Kurve) über einen Punkt oberhalb der Mitte, etwas gestreut */
+    const cx=dx/2+(Math.random()-.5)*40,cy=Math.min(0,dy)/2-(36+Math.random()*40),rot=(Math.random()<.5?-1:1)*(90+Math.random()*180);
+    const kf=[];
+    for(let s=0;s<=6;s++){
+      const t=s/6,u=1-t,x=2*u*t*cx+t*t*dx,y=2*u*t*cy+t*t*dy,sc=t<.2?.55+t*2.75:1.1-(t-.2)*.75;
+      kf.push({transform:'translate(calc(-50% + '+x.toFixed(1)+'px),calc(-50% + '+y.toFixed(1)+'px)) rotate('+(rot*t).toFixed(0)+'deg) scale('+sc.toFixed(2)+')',opacity:t===0?0:t===1?.15:1,offset:t});
+    }
+    const dur=460+Math.random()*140,delay=Math.min(k*38,280);
+    let done=false;const end=()=>{if(done) return;done=true;f.remove();flyLive--;};
+    anim(f,kf,{duration:dur,delay,easing:MOT.out,fill:'backwards'},end);
+    setTimeout(end,dur+delay+40);   /* höchstens 900 ms, auch wenn die Animation nicht zu Ende kommt */
+  }
+}
+/* Kauf über die Liste (buyRow): Kekse fliegen, „pro Sekunde“ hüpft */
+let v73Buy={el:null,t:0};
+function v73Bought(r,n){
+  v73Buy={el:r,t:performance.now()};
+  const pr=r.querySelector('.price'),ic=r.querySelector('.ico');
+  flyCookies(pr||r,ic||r,n>=100?6:n>=10?5:3);
+  v73KpsBump();
+}
+let v73KpsT=0;
+function v73KpsBump(){const now=performance.now();if(now-v73KpsT<300) return;v73KpsT=now;popShine(els.kps.closest('.kps'));}
+/* Gebäude wird bezahlbar: kurzer Hüpfer am Preis (höchstens alle 400 ms, nicht in den ersten Sekunden, nicht direkt nach dem Kauf derselben Zeile) */
+let v73AffT=0;const v73T0=performance.now();
+function v73Afford(row){
+  const now=performance.now();
+  if(now-v73T0<2500||now-v73AffT<400||(v73Buy.el===row&&now-v73Buy.t<900)||panes.build.hidden) return;
+  v73AffT=now;popShine(row.querySelector('.price'));
+}
+
+/* ---------- Großer Zähler: Puls bei einem Sprung ----------
+   Wird bei jedem render() aufgerufen: steigen die Kekse in einem Takt um ≥ 10 %, pulsiert der Zähler (höchstens alle 1,5 s). */
+let v73Ck=null,v73PulseT=0;
+function countPulse(){
+  const c=S.cookies,p=v73Ck;v73Ck=c;
+  if(p===null||!isFinite(c)||!isFinite(p)||c-p<Math.max(p*.1,25)) return;
+  const now=performance.now();if(now-v73PulseT<1500||!animOk()) return;v73PulseT=now;
+  const el=els.count;el.classList.remove('v73pulse');void el.offsetWidth;el.classList.add('v73pulse');
+}
+els.count.addEventListener('animationend',e=>{if(e.animationName==='v73pulse') els.count.classList.remove('v73pulse');});
+
+/* Zeilen springen nur beim ersten Aufbau herein, danach nicht bei jedem Reiterwechsel erneut (CSS .v73calm) */
+setTimeout(()=>{els.buildList.classList.add('v73calm');els.upList.classList.add('v73calm');},1600);
+
+/* ---------- Neue Upgrades und Erfolge hüpfen mit Glanz ---------- */
+/* updUp() markiert neu aufgetauchte Upgrades mit .in */
+new MutationObserver(()=>{els.upList.querySelectorAll('.row.in').forEach(r=>{r.classList.remove('in');popShine(r);});}).observe(els.upList,{childList:true});
+/* Erfolg freigeschaltet: Kachel und Meldung */
+{
+  const seen=new Set(Object.keys(S.ach)),pre=()=>tr('toast_ach',{n:''});
+  const ra=refreshAch;
+  refreshAch=function(){
+    ra();
+    const nw=Object.keys(S.ach).filter(id=>!seen.has(id));nw.forEach(id=>seen.add(id));
+    if(nw.length&&nw.length<=5) nw.forEach(id=>{if(achEls[id]) popShine(achEls[id]);});   /* anderer Spielstand geladen: kein Feuerwerk aus 100 Kacheln */
+  };
+  new MutationObserver(ms=>{for(const m of ms) m.addedNodes.forEach(t=>{if(t.classList&&t.classList.contains('toast')&&t.classList.contains('gold')&&t.textContent.startsWith(pre())) popShine(t);});}).observe(els.toasts,{childList:true});
+}
+
+/* ---------- Reiter: Strich gleitet unter den offenen Reiter ----------
+   #tabInk liegt in .tabs (die dafür position:relative bekommt) und wischt mit der Leiste mit.
+   Bewegt wird nur der Strich (left/width), nie .store oder ein Element darüber. */
+const tabInk=document.createElement('i');tabInk.id='tabInk';tabInk.setAttribute('aria-hidden','true');tabInk.className='v73i0';
+{
+  const row=document.querySelector('.tabs');
+  if(row){
+    row.appendChild(tabInk);
+    let first=true,raf=0,lastSel=null;
+    const place=()=>{
+      raf=0;
+      const t=tabs.find(x=>x.getAttribute('aria-selected')==='true');
+      if(!t||!t.offsetWidth||t.offsetParent!==row){tabInk.style.opacity='0';first=true;return;}
+      const w=Math.max(18,Math.min(34,t.offsetWidth*.42)),l=t.offsetLeft+(t.offsetWidth-w)/2,tp=t.offsetTop+t.offsetHeight-5;
+      const st=tabInk.style,L=l.toFixed(1)+'px',W=w.toFixed(1)+'px',T=tp.toFixed(1)+'px';
+      if(st.left!==L) st.left=L;if(st.width!==W) st.width=W;if(st.top!==T) st.top=T;if(st.opacity!=='') st.opacity='';
+      if(first){first=false;requestAnimationFrame(()=>requestAnimationFrame(()=>tabInk.classList.remove('v73i0')));}
+      /* kleiner Hüpfer am Symbol des neu gewählten Reiters */
+      if(lastSel&&lastSel!==t){const ic=t.querySelector('.tico');if(ic&&animOk()){ic.classList.remove('v73tick');void ic.offsetWidth;ic.classList.add('v73tick');}}
+      lastSel=t;
+    };
+    const q=()=>{if(!raf) raf=requestAnimationFrame(place);};
+    new MutationObserver(q).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden','class']});
+    if(window.ResizeObserver){const ro=new ResizeObserver(q);ro.observe(row);tabs.forEach(t=>ro.observe(t));}
+    addEventListener('resize',q);
+    new MutationObserver(q).observe(document.documentElement,{attributes:true,attributeFilter:['data-device','data-orient','data-look']});
+    row.addEventListener('animationend',e=>{if(e.animationName==='v73tick') e.target.classList.remove('v73tick');});
+    q();
+  }
+}
+
 /* ---------- Belohnungs-Fenster ----------
-   lbShowMsg(…,'reward') ruft rwReveal(): der Glanz hinter dem Symbol startet neu, Konfetti fällt über dem abgedunkelten Hintergrund.
+   lbShowMsg(…,'reward') ruft rwReveal(): Strahlen und Glanz hinter dem Symbol starten neu (.rwgo wechselt den Animationsnamen,
+   auch wenn das Fenster schon offen ist), Konfetti fällt über dem abgedunkelten Hintergrund.
    Nachrichten ohne Belohnung (Verwarnung, Zurücksetzen, News) bekommen nichts davon. confetti() prüft selbst, ob Effekte an sind. */
 function rwReveal(){
   const ov=$id('rwOv');
   ov.classList.remove('rwgo');void ov.offsetWidth;ov.classList.add('rwgo');
-  confetti(40);
+  if(animOk()) confetti(40);
 }
 
 /* Einstellungen: der Kopf bleibt oben stehen; ein anderer Bereich beginnt wieder oben */

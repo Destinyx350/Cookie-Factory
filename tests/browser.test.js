@@ -1251,6 +1251,82 @@ module.exports = async function browserTests(url) {
       check(!gm.cut.length && gm.days.length === 7 && Math.min(...gm.days) >= 72, 'v73: goals labels and login-streak days have room on a tablet', gm);
       await sctx2.close();
     }
+    // animations (v73 task 8): flying cookies on a buy (capped, none with motion off), the sliding tab underline, no transform on the store, shake leaves the wrap alone
+    {
+      const anCtx = async (opts, extra) => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} },
+          Object.assign({}, uiSave, { cookies: 1e12, opt: Object.assign({}, uiSave.opt, { vib: false }) }, extra || {}));
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 motion: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 motion: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(300);
+        return { ctx, p };
+      };
+      const flyN = p => p.evaluate(() => document.querySelectorAll('.fly').length);
+      const { ctx: mctx, p: mp } = await anCtx({ viewport: { width: 1280, height: 820 } });
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="build"]').click()); await mp.waitForTimeout(300);
+      await mp.click('#buildList .row[data-i="0"] .price');
+      const flySeen = await waitTrue(mp, () => document.querySelectorAll('.fly').length > 0, 300);
+      await mp.waitForTimeout(1500); const flyLeft = await flyN(mp);
+      check(flySeen && flyLeft === 0, 'v73: buying a building sends flying cookies', { flySeen, flyLeft });
+      // 30 quick buys: never more than 12 cookies in the air
+      const flyMax = await mp.evaluate(async () => {
+        const r = document.querySelector('#buildList .row[data-i="1"]'); let mx = 0;
+        const t = setInterval(() => { mx = Math.max(mx, document.querySelectorAll('.fly').length); }, 5);
+        for (let i = 0; i < 30; i++) { r.click(); mx = Math.max(mx, document.querySelectorAll('.fly').length); await new Promise(z => setTimeout(z, 15)); }
+        await new Promise(z => setTimeout(z, 300)); clearInterval(t); return mx;
+      });
+      check(flyMax > 0 && flyMax <= 12, 'v73: buying fast keeps at most 12 flying cookies', flyMax);
+      // the tab underline slides under the open tab
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await mp.waitForTimeout(500);
+      const inkM = q => q.evaluate(() => {
+        const ink = document.getElementById('tabInk'), t = document.querySelector('.tab[aria-selected="true"]');
+        if (!ink || !t) return { ink: !!ink, t: !!t };
+        const a = ink.getBoundingClientRect(), b = t.getBoundingClientRect();
+        return { tab: t.dataset.tab, ink: [Math.round(a.left), Math.round(a.right), Math.round(a.top)], t: [Math.round(b.left), Math.round(b.right), Math.round(b.bottom)], w: a.width, vis: getComputedStyle(ink).opacity !== '0' && getComputedStyle(ink).display !== 'none', old: getComputedStyle(t, '::after').content };
+      });
+      let ink = await inkM(mp);
+      check(ink.tab === 'up' && ink.w > 0 && ink.vis && ink.ink[0] < ink.t[1] && ink.ink[1] > ink.t[0] && ink.old === 'none', 'v73: the tab underline follows the open tab', ink);
+      // motion off: no flying cookies at all
+      await settings(mp, 'disp'); await mp.click('#motSeg [data-v=off]'); await mp.click('#setClose'); await mp.waitForTimeout(250);
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="build"]').click()); await mp.waitForTimeout(200);
+      const offMax = await mp.evaluate(async () => {
+        const r = document.querySelector('#buildList .row[data-i="0"]'); let mx = 0;
+        for (let i = 0; i < 5; i++) { r.click(); await new Promise(z => setTimeout(z, 40)); mx = Math.max(mx, document.querySelectorAll('.fly').length); }
+        return mx;
+      });
+      check(offMax === 0, 'v73: motion off makes no flying cookies', offMax);
+      await mctx.close();
+      // phone: the store (which holds the fixed tab bar) never gets a transform animation; the underline follows the open tab; shake leaves the wrap alone
+      const { ctx: pctx, p: pp } = await anCtx(PHONE, { chips: 150, opt: Object.assign({}, uiSave.opt, { vib: false, ask: false }) });
+      const storeAnim = await pp.evaluate(async () => {
+        const st = document.querySelector('.store'), seen = new Set(); let n = 0;
+        const t0 = performance.now();
+        document.querySelector('.tab[data-tab="up"]').click();
+        await new Promise(res => { const f = () => { seen.add(getComputedStyle(st).animationName); n = Math.max(n, st.getAnimations().length); if (performance.now() - t0 < 600) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+        document.querySelector('.tab[data-tab="build"]').click();
+        await new Promise(r => setTimeout(r, 400));
+        seen.add(getComputedStyle(st).animationName); return { names: [...seen], n };
+      });
+      check(storeAnim.names.length === 1 && storeAnim.names[0] === 'none' && storeAnim.n === 0, 'v73: no transform animation on the store', storeAnim);
+      await pp.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await pp.waitForTimeout(500);
+      ink = await inkM(pp);
+      check(ink.tab === 'up' && ink.w > 0 && ink.ink[0] < ink.t[1] && ink.ink[1] > ink.t[0], 'v73: the tab underline follows the open tab on a phone', ink);
+      // rebirth shakes the screen: the cookie area moves, the wrap (with the fixed tab bar inside) never does
+      const sh = await pp.evaluate(async () => {
+        document.querySelector('.tab[data-tab="asc"]').click(); await new Promise(r => setTimeout(r, 200));
+        const sb = document.querySelector('#ascSeg [data-as="reb"]'); if (!sb) return { err: 'no rebirth tab' }; sb.click(); await new Promise(r => setTimeout(r, 200));
+        const go = document.querySelector('[data-reb="go"]'); if (!go) return { err: 'no rebirth button' }; go.click();
+        const w = document.querySelector('.wrap'), s = document.querySelector('.stage'); let wn = 0, sn = 0; const t0 = performance.now();
+        await new Promise(res => { const f = () => { wn = Math.max(wn, w.getAnimations().length); sn = Math.max(sn, s.getAnimations().length); if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+        return { wn, sn };
+      });
+      check(!sh.err && sh.wn === 0 && sh.sn > 0, 'v73: shake never moves the wrap', sh);
+      await pctx.close();
+    }
     // end of the building card checks
   }
 

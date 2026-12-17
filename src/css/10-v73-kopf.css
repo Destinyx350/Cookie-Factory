@@ -83,8 +83,6 @@
 :root[data-look][data-device="tablet"] .tab{min-width:48px;padding:6px var(--s1) 8px;font-size:12.5px}
 :root[data-look]:not([data-look="light"]) .tab[aria-selected="true"]{background:color-mix(in srgb,#fff 9%,transparent);color:var(--accent)}
 :root[data-look]:not([data-look="light"]) .tab:not([aria-selected="true"]) .tico{filter:saturate(.55);opacity:.72}
-:root[data-look] .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:var(--accent)}
-:root[data-look="light"] .tab[aria-selected="true"]::after{background:var(--v73-plum)}
 /* Abzeichen: Zahl oder Punkt oben rechts am Symbol, „Neu“ als grüner Punkt oben links, nie über dem Symbol */
 :root[data-look] .tab .badge,:root[data-look] .tab .dot,:root[data-look] .tab .tnew{position:absolute;top:2px;margin:0;transform:none;box-sizing:border-box;border:2px solid var(--panel)}
 :root[data-look] .tab .badge{left:calc(50% + 5px);right:auto;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#ef4b5f;color:#fff;font:700 10.5px/15px var(--font-body)}

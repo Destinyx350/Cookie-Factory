@@ -323,6 +323,7 @@ document.getElementById('lookSeg').addEventListener('click',e=>{
 document.getElementById('compactChk').addEventListener('change',e=>{S.opt.compact=e.target.checked;render();});
 {
   const seg=(id,k,num)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b) return;S.opt[k]=num?+b.dataset.v:b.dataset.v;rebuildAll();save();});
+  document.getElementById('motSeg').addEventListener('click',e=>{if(e.target.closest('[data-v]')) S.opt.motv=1;},true);   /* V73: selbst gewählt */
   seg('numSeg','num');seg('motSeg','motion');seg('ntfSeg','ntf');seg('ntfTSeg','ntfT',1);
   document.getElementById('ntfTest').addEventListener('click',()=>{toast(S.opt.ntf==='off'?tt('Test: Meldungen sind aus – diese siehst du nur, weil du sie testest.','Test: Notifications are off – you only see this because you are testing.'):tt('Test: So sieht eine Meldung aus.','Test: This is how a notification looks.'),false,true);});seg('fsSeg','fs',1);seg('accSeg','acc');seg('asSeg','as',1);
   document.getElementById('trkList').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(!b) return;S.opt.trk=b.dataset.trk;if(!S.opt.mus) S.opt.mus=1;getCtx();render();save();});
