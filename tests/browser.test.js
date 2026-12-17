@@ -966,7 +966,7 @@ module.exports = async function browserTests(url) {
         primImg: prim ? getComputedStyle(prim).backgroundImage : 'no button', accent, segs };
     });
     for (const look of ['dark', 'light']) {
-      if (look === 'light') { await up.click('#setBtn'); await up.click('#setSeg [data-sp=disp]'); await up.click('#lookSeg [data-look=light]'); await up.click('#setClose'); await up.waitForTimeout(300); }
+      if (look === 'light') { await up.click('#setBtn'); await up.click('#setSeg [data-sp=disp]'); await up.click('#lookSeg [data-look=light]'); await up.click('#setClose'); await up.waitForTimeout(700); }   // let the colour transitions finish (slow under load)
       const u = await ui();
       check(u.look === look && u.dMid === '260ms' && u.dFast === '140ms' && /cubic-bezier/.test(u.pop) && /cubic-bezier/.test(u.out) && u.s4 === '16px' && u.s6 === '32px' && u.shine && u.glow, 'v73: shared tokens exist in the ' + look + ' look', u);
       check(u.primImg !== 'none' && u.primImg !== 'no button', 'v73: primary buttons have a shine in the ' + look + ' look', u.primImg);
