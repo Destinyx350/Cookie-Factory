@@ -4,6 +4,7 @@
    Code von index.html), und in admin.html erscheinen sie unter der passenden Version mit dem Etikett „Admin“.
    Neue Admin-Änderungen: hier unter der Versionsnummer eintragen, [Deutsch, Englisch]. */
 const NEWS_ADM={
+  73:[['Neues Werkzeug tools/ui-shots.js: macht dieselben Bildschirmfotos auf Computer, Tablet und Handy (hochkant und quer), im dunklen und hellen Look, zum Vergleichen vor und nach Änderungen (--tag name).','New tool tools/ui-shots.js: takes the same screenshots on computer, tablet and phone (upright and sideways) in the dark and light look, to compare before and after changes (--tag name).']],
   72:[['Neue Admin-Freischaltung: Gemerkt wird nicht mehr der öffentliche Hash, sondern ein Schlüssel aus deinem Passwort. Gib das Panel-Passwort einmal neu ein.','New admin unlock: the browser now keeps a key made from your password instead of the public hash. Enter the panel password once more.'],
       ['admin.html lässt sich nicht mehr in einem fremden Rahmen öffnen.','admin.html can no longer be opened inside someone else’s frame.'],
       ['Server-Teil 22 (docs/safety-v22.sql): markierte Spielstände (verändert oder mit Admin-Panel) senden keine Punkte, Geschenke oder Club-Gewinne mehr; Geschenke werden gegen den Konto-Spielstand geprüft; Codes einmal pro Konto, höchstens 3 pro Gerät, 10 Versuche pro Stunde.','Server part 22 (docs/safety-v22.sql): flagged saves (changed or admin-used) send no scores, gifts or club gains; gifts are checked against the account save; codes once per account, at most 3 per device, 10 tries an hour.']],
