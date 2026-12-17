@@ -61,7 +61,7 @@ async function adInit(){
 let cgReady=false,cgOn=null;
 function cgTick(){
   if(!cgReady) return;
-  const on=!document.hidden&&startOv.hidden&&!adBusy&&!document.querySelector('.overlay:not([hidden])');
+  const on=!document.hidden&&startOv.hidden&&!adBusy&&![...document.querySelectorAll('.overlay:not([hidden])')].some(o=>o.getClientRects().length);
   if(on===cgOn) return;cgOn=on;
   try{const g=window.CrazyGames.SDK.game;if(on) g.gameplayStart();else g.gameplayStop();}catch(x){}
 }

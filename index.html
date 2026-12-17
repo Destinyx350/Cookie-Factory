@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-6+Fj0fp8hMx+JXbEMmIVEhpQQRkhncMb+KS59q5LqiE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-3nPYhGT1UFfFlpibIcLqDbH4D8Zr/RaX3EjfbF6POZ0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -10302,7 +10302,7 @@ async function adInit(){
 let cgReady=false,cgOn=null;
 function cgTick(){
   if(!cgReady) return;
-  const on=!document.hidden&&startOv.hidden&&!adBusy&&!document.querySelector('.overlay:not([hidden])');
+  const on=!document.hidden&&startOv.hidden&&!adBusy&&![...document.querySelectorAll('.overlay:not([hidden])')].some(o=>o.getClientRects().length);
   if(on===cgOn) return;cgOn=on;
   try{const g=window.CrazyGames.SDK.game;if(on) g.gameplayStart();else g.gameplayStop();}catch(x){}
 }
