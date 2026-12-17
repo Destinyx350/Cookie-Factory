@@ -66,7 +66,7 @@ node tools/portal.js --sdk gamedistribution --gd-id YOUR_GAME_ID
 | Portal | Where | Notes |
 | --- | --- | --- |
 | **itch.io** | itch.io → *Upload new project* | Kind of project: **HTML**. Upload the zip, tick **This file will be played in the browser**. Viewport 1280 × 800, tick **Mobile friendly** and **Fullscreen button**. Pricing: *No payments* or *Donations*. |
-| **CrazyGames** | developer.crazygames.com | Upload **cookie-factory-crazygames** as an HTML5 game. They test it first. |
+| **CrazyGames** | developer.crazygames.com | Upload **cookie-factory-crazygames** as an HTML5 game, with the covers and videos from `docs/portal-art/` and the texts in `reports/2026-12-17-launch-cookie-factory.md`. Choose non-exclusive. It starts as a Basic Launch (limited players, no ads) and they measure play time, Day 1 return and click-through rate. |
 | **GameDistribution** | gamedistribution.com/developers | Upload **cookie-factory-gamedistribution** as HTML5 (with your game ID, see above). |
 | **Newgrounds** | newgrounds.com/projects/games | *HTML5 / zip*. Size 1280 × 800, allow fullscreen. |
 | **Poki** | developers.poki.com | Poki picks games by hand and needs their SDK. Send the itch.io link with the form. |

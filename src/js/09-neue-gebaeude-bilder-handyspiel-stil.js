@@ -44,8 +44,11 @@ const SKINS=[
   {id:'custom',need:0,custom:1,name:['Eigenes Design','My design']},
   {id:'void',need:1e24,name:['Leere','Void'],c:['#4a4a58','#1c1c24','#08080c'],stroke:'#000000',chip:'#c8a2ff',chipS:'#7a52c4',hi:'#ffffff',speck:'#5a5a72'}
 ];
-const NEWS_VER=73;
+const NEWS_VER=74;
 const NEWS=[
+  {v:74,sum:['Bald auch auf CrazyGames','Coming to CrazyGames'],items:[
+    ['new','Die Keksfabrik kommt bald auf CrazyGames – mit neuen Titelbildern und Vorschau-Videos.','Cookie Factory is coming to CrazyGames soon – with new cover images and preview videos.'],
+    ['change','In der CrazyGames-Version verschwindet der freiwillige Werbe-Knopf, wenn es gerade keine Werbung gibt.','In the CrazyGames version the optional ad button disappears when no ads are available.']]},
   {v:73,sum:['Neuer Look und lebendigere Animationen','A fresh look and livelier animations'],items:[
     ['new','Aufgeräumter Look überall: einheitliche Knöpfe, Chips und Karten, und der helle Look hat wieder Lila und mehr Kontrast.','A tidier look everywhere: matching buttons, chips and cards, and the light look has purple again and more contrast.'],
     ['new','Gebäude-Karten zeigen eine Hauptzahl (+X pro Sekunde), der Preis ist ein echter Kauf-Knopf. Details wie Rückzahlung und Meilenstein siehst du beim Zeigen mit der Maus oder über ⓘ.','Building cards show one main number (+X per second), and the price is a real buy button. Details like payback and milestone show when you point at a card or tap ⓘ.'],

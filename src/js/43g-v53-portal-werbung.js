@@ -21,7 +21,10 @@ function adRender(){
   if(b.textContent!==t) b.textContent=t;
   b.title=tt('Freiwillig: Sieh dir eine kurze Werbung an und bekomm '+AD_MIN+' Minuten Produktion.','Optional: watch a short ad and get '+AD_MIN+' minutes of production.');
 }
-function adDone(ok){adBusy=false;adSound(false);if(ok) adReward();else{toast(tt('Gerade gibt es keine Werbung. Versuch es später nochmal.','No ad available right now. Try again later.'));adRender();}}
+function adDone(ok){adBusy=false;adSound(false);if(ok) adReward();else{
+  /* V74: Im Basic Launch von CrazyGames ist Werbung aus – nach dem ersten Fehlschlag den Knopf für diese Sitzung ausblenden */
+  if(AD_SDK==='crazygames') adReady=false;
+  toast(tt('Gerade gibt es keine Werbung. Versuch es später nochmal.','No ad available right now. Try again later.'));adRender();}}
 function adShow(){
   if(adBusy||!adReady||Date.now()<adNext) return;
   adBusy=true;adRender();
@@ -48,7 +51,19 @@ async function adInit(){
     if(!(window.CrazyGames&&window.CrazyGames.SDK)) return;
     try{await window.CrazyGames.SDK.init();}catch(x){}
     try{window.CrazyGames.SDK.game.loadingStop();}catch(x){}
-    adReady=true;adRender();
+    adReady=true;adRender();cgReady=true;cgTick();
   }else if(AD_SDK==='gamedistribution'&&window.__kfGdReady){window.__kfGdEvent({name:'SDK_READY'});}
 }
+/* ---------- V74: CrazyGames – „Spiel läuft“ melden, keine Links auf andere Seiten ----------
+   CrazyGames möchte gameplayStart, sobald wirklich gespielt wird, und gameplayStop bei jeder Pause
+   (Startbildschirm, ein offenes Fenster, Tab im Hintergrund). Teilen-Knöpfe führen auf die eigene Website
+   und werden in dieser Version ausgeblendet (data-cg auf <html>, CSS in 14-v74-portale.css). */
+let cgReady=false,cgOn=null;
+function cgTick(){
+  if(!cgReady) return;
+  const on=!document.hidden&&startOv.hidden&&!adBusy&&![...document.querySelectorAll('.overlay:not([hidden])')].some(o=>o.getClientRects().length);
+  if(on===cgOn) return;cgOn=on;
+  try{const g=window.CrazyGames.SDK.game;if(on) g.gameplayStart();else g.gameplayStop();}catch(x){}
+}
+if(AD_SDK==='crazygames'){document.documentElement.dataset.cg='1';setInterval(cgTick,1000);document.addEventListener('visibilitychange',cgTick);}
 if(AD_SDK){adInit();setInterval(adRender,15000);}
