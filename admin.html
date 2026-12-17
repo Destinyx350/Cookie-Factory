@@ -2415,7 +2415,7 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 /* kein Rahmen um die Kachel-Leiste, Beschriftungen dürfen zweizeilig werden statt abgeschnitten */
 :root[data-look] #gSeg,#gSeg{border:0!important}
 #gSeg button{min-width:0}
-#gSeg .gl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;max-width:100%}
+#gSeg .gl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 #gSeg button{padding-left:2px!important;padding-right:2px!important}#gSeg button .gl{font-size:11px;letter-spacing:-.02em}
 @media (max-width:560px){#gSeg button{padding-left:1px!important;padding-right:1px!important}}
 /* Übersicht-Kacheln: 2 × 2, mit viel Platz eine Reihe (nie 3 + 1); Wert und Name je in einer Zeile */
