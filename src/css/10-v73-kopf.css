@@ -41,7 +41,7 @@
 :root[data-look="light"] .stage .kps #kps{color:#a15800}
 /* Wo es eng ist (Handy, Tablet): die Beschriftung nur für Vorleser, sichtbar „17.949/s“ */
 :root:not([data-device="desktop"]) .stage .kps .kpsl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:root:not([data-device="desktop"]) .stage .kps #kps::after{content:"/s";margin-left:1px;color:var(--muted);font:600 12px/1 var(--font-body)}
+:root:not([data-device="desktop"]) .stage .kps #kps::after{content:"/s";content:"/s" / "";margin-left:1px;color:var(--muted);font:600 12px/1 var(--font-body)}
 :root[data-look] .stchips .qchip,:root[data-look] .stchips .buff{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;min-height:24px;padding:3px 9px;font:600 11.5px/1.2 var(--font-body);white-space:nowrap}
 :root[data-look]:not([data-device="desktop"]) .stchips .qchip,:root[data-look]:not([data-device="desktop"]) .stchips .buff{min-height:22px;padding:2px 8px;font-size:11px}
 :root[data-look] .stchips .qchip{order:1}
@@ -125,3 +125,8 @@
 :root[data-look="light"] .v73mini{background:rgba(255,255,255,.97);box-shadow:0 1px 2px rgba(70,35,0,.1),0 6px 18px rgba(70,35,0,.16)}
 :root[data-look="light"] .v73mini .mkps{color:#a15800}
 @media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) .v73mini,:root:not([data-motion="on"]) .v73mini.on{transform:translate(-50%,0);transition:opacity var(--d-fast) linear,visibility 0s linear var(--d-fast)}:root:not([data-motion="on"]) .v73mini.on{transition-delay:0s}}
+/* Handy hochkant: was ins Bild gescrollt wird (Laden nach Tab-Wechsel, Gebäude beim Einstieg), landet unter dem Mini-Zähler statt dahinter */
+:root[data-device="phone"][data-orient="portrait"] .store,:root[data-device="phone"][data-orient="portrait"] #buildList .row{scroll-margin-top:52px}
+/* Kleine Werte unter dem Keks (pro Klick, diese Runde, Himmelschips): lange Zahlen werden kleiner statt mitten in der Zahl umzubrechen */
+.mini>div{container-type:inline-size}
+:root[data-look] .mini dd{font-size:min(17px,22cqi)}

@@ -99,7 +99,8 @@
   background-image:radial-gradient(circle closest-side,#fff 0 calc(100% - 1.5px),rgba(0,0,0,.22) calc(100% - 1px),transparent 100%);
   background-size:22px 22px;background-repeat:no-repeat;background-position:2px 50%;box-shadow:inset 0 0 0 1px var(--edge-2);
   transition:background-position var(--d-fast) var(--ease-out),background-color var(--d-fast)}
-:root[data-look="light"] #setOv input[type=checkbox]{--sw-off:rgba(70,35,0,.2)}
+:root[data-look="light"] #setOv input[type=checkbox]{--sw-off:rgba(70,35,0,.36)}
+:root[data-look="light"] #setOv input[type=checkbox]:not(:checked){box-shadow:inset 0 0 0 1px rgba(70,35,0,.28)}
 #setOv input[type=checkbox]:checked{background-color:var(--accent);background-position:calc(100% - 2px) 50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 #setOv input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #setOv input[type=checkbox]:disabled{opacity:.45;cursor:default}
@@ -118,7 +119,11 @@
 #gSeg .gl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;max-width:100%}
 #gSeg button{padding-left:2px!important;padding-right:2px!important}#gSeg button .gl{font-size:11px;letter-spacing:-.02em}
 @media (max-width:560px){#gSeg button{padding-left:1px!important;padding-right:1px!important}}
-.gochip b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* Übersicht-Kacheln: 2 × 2, mit viel Platz eine Reihe (nie 3 + 1); Wert und Name je in einer Zeile */
+.gover{container:gover/inline-size}
+.gochips{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container gover (min-width:700px){.gochips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gochip small,.gochip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Login-Serie: weniger gequetscht (4 Spalten), Tag 7 als goldene Doppelkachel; auf breiten Computern eine Zeile */
 .lgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
 .lday{padding:var(--s2) var(--s2);font-size:12px;overflow-wrap:normal;word-break:normal;hyphens:auto}
