@@ -109,4 +109,4 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 /* Weniger Bewegung */
 [data-motion="off"] #buildList .row .bdet,[data-motion="off"] #buildList .row .price,[data-motion="off"] #buildList .binf{animation:none!important;transition:none}
 [data-motion="off"] #buildList .row .price:active{transform:none}
-@media (prefers-reduced-motion:reduce){#buildList .row .bdet{animation:none!important}#buildList .row .price:active{transform:none}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) #buildList .row .bdet{animation:none!important}:root:not([data-motion="on"]) #buildList .row .price:active{transform:none}}

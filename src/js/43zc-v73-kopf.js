@@ -3,7 +3,7 @@
    und am Handy hochkant ein kleiner Zähler oben, sobald der große Zähler aus dem Bild gescrollt ist. */
 var v73KopfReady=false;
 const v73Rows=[document.querySelector('.tabs')].filter(Boolean);
-const v73Still=()=>reduced||!!(mqRM&&mqRM.matches);
+const v73Still=()=>!animOk();   /* animOk() in 43zd: Aus, oder Gerät will weniger Bewegung und der Spieler hat nicht selbst „An“ gewählt */
 function v73Cls(el,c,on){if(el.classList.contains(c)!==on) el.classList.toggle(c,on);}
 /* scrolls: breiter als sichtbar; fl/fr: links/rechts geht es weiter (dort blendet der Rand aus) */
 function v73Edge(el){

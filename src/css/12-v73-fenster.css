@@ -133,8 +133,9 @@
 /* ---------- Weniger Bewegung ---------- */
 [data-motion="off"] .overlay>.dlg,[data-motion="off"] #rwOv .rwburst,[data-motion="off"] #rwOv .rwburst::before,[data-motion="off"] #rwOv .rwburst::after,[data-motion="off"] #rwOv .rwline{animation:none!important}
 [data-motion="off"] #setOv input[type=checkbox]{transition:none}
+/* Gerät will weniger Bewegung: gilt nicht, wenn der Spieler selbst „An“ gewählt hat (data-motion="on"); „Wie System“ setzt dann ohnehin data-motion="off" */
 @media (prefers-reduced-motion:reduce){
-  .overlay:not([hidden]):not(.ovout)>.dlg,#rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:none}
-  #rwOv .rwburst,#rwOv[data-kind="reward"] .rwburst::before,#rwOv[data-kind="reward"] .rwburst::after,#rwOv[data-kind="reward"] .rwline{animation:none}
-  #setOv input[type=checkbox]{transition:none}
+  :root:not([data-motion="on"]) .overlay:not([hidden]):not(.ovout)>.dlg,:root:not([data-motion="on"]) #rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:none}
+  :root:not([data-motion="on"]) #rwOv .rwburst,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwburst::before,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwburst::after,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwline{animation:none}
+  :root:not([data-motion="on"]) #setOv input[type=checkbox]{transition:none}
 }

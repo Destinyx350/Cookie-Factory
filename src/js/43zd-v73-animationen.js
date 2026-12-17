@@ -4,7 +4,7 @@ var v73Ready=false;
 /* ---------- Ein Schalter für Bewegung ----------
    animOk(): aus bei „Animationen: Aus“ (data-motion="off") und wenn das Gerät „weniger Bewegung“ will.
    Nur wer selbst „An“ gewählt hat, bekommt sie trotz Systemeinstellung (S.opt.motion 'on' mit motv, siehe sanitize). */
-const MOT={out:'cubic-bezier(.2,.8,.2,1)',pop:'cubic-bezier(.3,1.5,.5,1)',fast:140,mid:260};   /* wie --ease-out, --ease-pop, --d-fast, --d-mid */
+const MOT={out:'cubic-bezier(.2,.8,.2,1)'};   /* wie --ease-out */
 function animOk(){
   if(document.documentElement.dataset.motion==='off') return false;
   return !(mqRM&&mqRM.matches)||(!!S&&!!S.opt&&S.opt.motion==='on');

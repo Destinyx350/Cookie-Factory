@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-Y4ibkJDIXkd7K76ivdMf5fPk2lpek3AqxP5a9qlHoOE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-kxTi0QNAsM/YMAovMHKVM0lOigUNvbg5eu8x7gSjYME='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -2045,7 +2045,7 @@ html{-webkit-tap-highlight-color:transparent}
 :root[data-look="light"] .tab{color:#7a5634}
 
 /* Weniger Bewegung: Knöpfe bleiben beim Drücken ruhig */
-@media (prefers-reduced-motion:reduce){.btn,.seg button,.chip,.hint{transition-property:background-color,color,border-color,box-shadow}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) .btn,:root:not([data-motion="on"]) .seg button,:root:not([data-motion="on"]) .chip,:root:not([data-motion="on"]) .hint{transition-property:background-color,color,border-color,box-shadow}}
 
 /* ================= V73: Kopfzeile, Keks-Bereich und Reiterleiste ================= */
 /* Benutzt nur die Tokens aus 09-v73-basis.css. Keine transform-Animation auf .store oder seinen Eltern (feste Reiterleiste am Handy). */
@@ -2173,7 +2173,7 @@ html{-webkit-tap-highlight-color:transparent}
 .v73mini:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 :root[data-look="light"] .v73mini{background:rgba(255,255,255,.97);box-shadow:0 1px 2px rgba(70,35,0,.1),0 6px 18px rgba(70,35,0,.16)}
 :root[data-look="light"] .v73mini .mkps{color:#a15800}
-@media (prefers-reduced-motion:reduce){.v73mini,.v73mini.on{transform:translate(-50%,0);transition:opacity var(--d-fast) linear,visibility 0s linear var(--d-fast)}.v73mini.on{transition-delay:0s}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) .v73mini,:root:not([data-motion="on"]) .v73mini.on{transform:translate(-50%,0);transition:opacity var(--d-fast) linear,visibility 0s linear var(--d-fast)}:root:not([data-motion="on"]) .v73mini.on{transition-delay:0s}}
 
 /* ================= V73: Gebäude-Karten und Bau-Leiste ================= */
 /* Eine Hauptzahl pro Karte (+X pro Sekunde), die Details (je Stück, Anteil, Rückzahlung, Meilenstein) auf Wunsch:
@@ -2286,7 +2286,7 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 /* Weniger Bewegung */
 [data-motion="off"] #buildList .row .bdet,[data-motion="off"] #buildList .row .price,[data-motion="off"] #buildList .binf{animation:none!important;transition:none}
 [data-motion="off"] #buildList .row .price:active{transform:none}
-@media (prefers-reduced-motion:reduce){#buildList .row .bdet{animation:none!important}#buildList .row .price:active{transform:none}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) #buildList .row .bdet{animation:none!important}:root:not([data-motion="on"]) #buildList .row .price:active{transform:none}}
 
 /* ================= V73: Fenster und Belohnungen ================= */
 /* Gleiche Fenster: ein Innenabstand (--dlgp), Kopf, Inhalt und Knopfleiste mit festen Abständen */
@@ -2423,10 +2423,11 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 /* ---------- Weniger Bewegung ---------- */
 [data-motion="off"] .overlay>.dlg,[data-motion="off"] #rwOv .rwburst,[data-motion="off"] #rwOv .rwburst::before,[data-motion="off"] #rwOv .rwburst::after,[data-motion="off"] #rwOv .rwline{animation:none!important}
 [data-motion="off"] #setOv input[type=checkbox]{transition:none}
+/* Gerät will weniger Bewegung: gilt nicht, wenn der Spieler selbst „An“ gewählt hat (data-motion="on"); „Wie System“ setzt dann ohnehin data-motion="off" */
 @media (prefers-reduced-motion:reduce){
-  .overlay:not([hidden]):not(.ovout)>.dlg,#rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:none}
-  #rwOv .rwburst,#rwOv[data-kind="reward"] .rwburst::before,#rwOv[data-kind="reward"] .rwburst::after,#rwOv[data-kind="reward"] .rwline{animation:none}
-  #setOv input[type=checkbox]{transition:none}
+  :root:not([data-motion="on"]) .overlay:not([hidden]):not(.ovout)>.dlg,:root:not([data-motion="on"]) #rwOv[data-kind="reward"]:not([hidden]):not(.ovout)>.dlg{animation:none}
+  :root:not([data-motion="on"]) #rwOv .rwburst,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwburst::before,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwburst::after,:root:not([data-motion="on"]) #rwOv[data-kind="reward"] .rwline{animation:none}
+  :root:not([data-motion="on"]) #setOv input[type=checkbox]{transition:none}
 }
 
 /* ================= V73: Animationen (Kaufen, Reiter, Hüpfer, ruhigere Übergänge) ================= */
@@ -11748,7 +11749,7 @@ v70Ready=true;
    und am Handy hochkant ein kleiner Zähler oben, sobald der große Zähler aus dem Bild gescrollt ist. */
 var v73KopfReady=false;
 const v73Rows=[document.querySelector('.tabs')].filter(Boolean);
-const v73Still=()=>reduced||!!(mqRM&&mqRM.matches);
+const v73Still=()=>!animOk();   /* animOk() in 43zd: Aus, oder Gerät will weniger Bewegung und der Spieler hat nicht selbst „An“ gewählt */
 function v73Cls(el,c,on){if(el.classList.contains(c)!==on) el.classList.toggle(c,on);}
 /* scrolls: breiter als sichtbar; fl/fr: links/rechts geht es weiter (dort blendet der Rand aus) */
 function v73Edge(el){
@@ -11813,7 +11814,7 @@ var v73Ready=false;
 /* ---------- Ein Schalter für Bewegung ----------
    animOk(): aus bei „Animationen: Aus“ (data-motion="off") und wenn das Gerät „weniger Bewegung“ will.
    Nur wer selbst „An“ gewählt hat, bekommt sie trotz Systemeinstellung (S.opt.motion 'on' mit motv, siehe sanitize). */
-const MOT={out:'cubic-bezier(.2,.8,.2,1)',pop:'cubic-bezier(.3,1.5,.5,1)',fast:140,mid:260};   /* wie --ease-out, --ease-pop, --d-fast, --d-mid */
+const MOT={out:'cubic-bezier(.2,.8,.2,1)'};   /* wie --ease-out */
 function animOk(){
   if(document.documentElement.dataset.motion==='off') return false;
   return !(mqRM&&mqRM.matches)||(!!S&&!!S.opt&&S.opt.motion==='on');

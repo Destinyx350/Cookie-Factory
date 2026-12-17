@@ -70,4 +70,4 @@
 :root[data-look="light"] .tab{color:#7a5634}
 
 /* Weniger Bewegung: Knöpfe bleiben beim Drücken ruhig */
-@media (prefers-reduced-motion:reduce){.btn,.seg button,.chip,.hint{transition-property:background-color,color,border-color,box-shadow}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) .btn,:root:not([data-motion="on"]) .seg button,:root:not([data-motion="on"]) .chip,:root:not([data-motion="on"]) .hint{transition-property:background-color,color,border-color,box-shadow}}

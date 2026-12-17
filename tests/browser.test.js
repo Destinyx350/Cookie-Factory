@@ -1201,7 +1201,15 @@ module.exports = async function browserTests(url) {
       await np.emulateMedia({ reducedMotion: 'reduce' });
       await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
       check(rs.open && rs.anim === 'none', 'v73: with reduced motion the window opens without the pop', rs);
-      await np.click('#rwClose'); await np.waitForTimeout(250); await np.emulateMedia({ reducedMotion: 'no-preference' });
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      // the player chose "On" themselves: the device's reduce-motion setting no longer cuts the dialog animations in half
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=on]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      const onM = await np.evaluate(() => document.documentElement.dataset.motion);
+      check(rs.open && onM === 'on' && /pop/.test(rs.anim), 'v73: with reduced motion but animations set to On the window still pops', { rs, onM });
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=sys]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.emulateMedia({ reducedMotion: 'no-preference' });
       await settings(np, 'disp'); await np.click('#motSeg [data-v=off]'); await np.click('#setClose'); await np.waitForTimeout(250);
       await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
       await np.click('#rwClose'); await np.waitForTimeout(80);
