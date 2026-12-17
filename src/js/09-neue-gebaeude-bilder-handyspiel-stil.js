@@ -44,8 +44,16 @@ const SKINS=[
   {id:'custom',need:0,custom:1,name:['Eigenes Design','My design']},
   {id:'void',need:1e24,name:['Leere','Void'],c:['#4a4a58','#1c1c24','#08080c'],stroke:'#000000',chip:'#c8a2ff',chipS:'#7a52c4',hi:'#ffffff',speck:'#5a5a72'}
 ];
-const NEWS_VER=72;
+const NEWS_VER=73;
 const NEWS=[
+  {v:73,sum:['Neuer Look und lebendigere Animationen','A fresh look and livelier animations'],items:[
+    ['new','Aufgeräumter Look überall: einheitliche Knöpfe, Chips und Karten, und der helle Look hat wieder Lila und mehr Kontrast.','A tidier look everywhere: matching buttons, chips and cards, and the light look has purple again and more contrast.'],
+    ['new','Gebäude-Karten zeigen eine Hauptzahl (+X pro Sekunde), der Preis ist ein echter Kauf-Knopf. Details wie Rückzahlung und Meilenstein siehst du beim Zeigen mit der Maus oder über ⓘ.','Building cards show one main number (+X per second), and the price is a real buy button. Details like payback and milestone show when you point at a card or tap ⓘ.'],
+    ['new','Die Tab-Leiste passt immer (oder scrollt mit Hinweis), mit gleitender Markierung. Am Handy zeigt ein kleiner Zähler oben deine Kekse, wenn du nach unten scrollst; antippen bringt dich zum Keks zurück.','The tab bar always fits (or scrolls with a hint) and has a sliding underline. On phones a small counter at the top shows your cookies while you scroll down; tap it to go back to the cookie.'],
+    ['new','Mehr Leben: Kekse fliegen beim Kaufen zum Gebäude, Belohnungen erscheinen mit Glanz, Konfetti und hochzählenden Zahlen, Fenster öffnen sich sanft.','More life: cookies fly to the building when you buy, rewards appear with a shine, confetti and counting numbers, and windows open smoothly.'],
+    ['change','Hinweise sind jetzt ruhig mit „OK“ statt „Super!“, und Einstellungen haben echte Schalter.','Notices are calm now with “OK” instead of “Great!”, and Settings have real switches.'],
+    ['change','Bewegung folgt jetzt standardmäßig deinem Gerät: Wer dort „Bewegung reduzieren“ eingestellt hat, bekommt ruhige Bildschirme. „An“ in den Einstellungen schaltet die Animationen trotzdem ein.','Motion now follows your device by default: if it is set to reduce motion, the screens stay calm. “On” in Settings turns animations on anyway.'],
+    ['change','Behoben: Beim Wackeln (Aufstieg, Bosse) sprang die Tab-Leiste am Handy mit, und ein Upgrade zeigte auf Englisch „+0,5 %“.','Fixed: the phone tab bar jumped along when the screen shook (ascension, bosses), and an upgrade showed “+0,5 %” in English.']]},
   {v:72,sum:['Fairer für alle: Schummel-Lücken geschlossen','Fairer for everyone: cheat holes closed'],items:[
     ['change','Wir haben das Spiel gezielt auf Schummel-Tricks getestet und die Lücken geschlossen. Ehrliche Spieler merken davon nichts.','We tested the game for cheat tricks on purpose and closed the holes. Honest players won’t notice a thing.'],
     ['change','Rückgängig gilt nur noch im selben Durchlauf: Nach dem Aufstieg gibt es keine Kekse mehr zurück.','Undo only works within the same run: it no longer gives cookies back after you ascend.'],

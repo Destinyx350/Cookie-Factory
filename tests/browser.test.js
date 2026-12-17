@@ -841,12 +841,13 @@ module.exports = async function browserTests(url) {
     check(!(await v.isVisible('#startOv')) && !(await v.isVisible('#nameOv')) && (await text(v, '#plName')).length >= 2, 'a first visit goes straight into the game: no start screen, no name window, the bakery already has a name');
     await firstPlay(v, 'Vibe Bakery');
     await v.addStyleTag({ content: '#introOv,#tutBox{display:none!important}' });
-    const ck = await v.locator('#cookie').boundingBox();
-    for (let k = 0; k < 25; k++) { await v.touchscreen.tap(ck.x + ck.width / 2, ck.y + ck.height / 2); await v.waitForTimeout(80); }
+    // the first-steps coach scrolls the wanted building into view on phones, so find the cookie again before every tap
+    const tapCookie = async () => { const c = await v.evaluate(() => { const e = document.getElementById('cookie'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }); await v.touchscreen.tap(c.x, c.y); };
+    for (let k = 0; k < 25; k++) { await tapCookie(); await v.waitForTimeout(80); }
     check(await v.evaluate(() => window.__vib.length > 0), 'phones vibrate on taps and achievements');
     await settings(v, 'snd'); await v.uncheck('#vibChk'); await v.click('#setClose');
     await v.evaluate(() => { window.__vib = []; });
-    for (let k = 0; k < 3; k++) { await v.touchscreen.tap(ck.x + ck.width / 2, ck.y + ck.height / 2); await v.waitForTimeout(90); }
+    for (let k = 0; k < 3; k++) { await tapCookie(); await v.waitForTimeout(90); }
     check(await v.evaluate(() => window.__vib.length === 0), 'vibration can be turned off');
     await v.evaluate(() => { const r = document.querySelector('#buildList .row.can'); if (r) r.click(); });
     await v.waitForTimeout(300);
@@ -941,6 +942,414 @@ module.exports = async function browserTests(url) {
     await settings(ap2, 'admin'); await ap2.waitForTimeout(300);
     check(await ap2.isVisible('#admLockF'), 'v72: copying the public hash from admin.html does not unlock the admin panel');
     await actx.close();
+  }
+
+  // 5p. UI refresh (v73): shared tokens, buttons, segments and chips in both looks
+  {
+    const uiSave = { name: 'Token Bakery', b: [40, 30, 20, 12, 6, 3, 1], cookies: 2.5e8, run: 1e9, all: 1e9, clicks: 900, gold: 6, opt: { lang: 'en', start: false, look: 'dark', news: 999 }, tut: { i: 15, hide: 1 }, ret: { n: 3, a: '', s: '' } };
+    const uctx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
+    await uctx.route(LB + '/**', handle); await uctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await uctx.addInitScript(s => { try { if (!localStorage.getItem('keksfabrik-save-v1')) localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, uiSave);
+    const up = await uctx.newPage(); up.on('pageerror', e => errors.push('v73: ' + e.message));
+    up.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73: ' + m.text()); });
+    await up.goto(url); await up.waitForTimeout(800);
+    await up.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+    await up.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }));
+    // the look the page shows: tokens, the shine on primary buttons, and the accent colour as the browser resolves it
+    const ui = () => up.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+      const probe = document.createElement('i'); probe.style.backgroundColor = 'var(--accent)'; document.body.appendChild(probe);
+      const accent = getComputedStyle(probe).backgroundColor; probe.remove();
+      const prim = [...document.querySelectorAll('.btn.primary')].find(b => !b.disabled && !b.classList.contains('dis') && !b.classList.contains('armed'));
+      const segs = [...document.querySelectorAll('#amountSeg [aria-pressed="true"], #lookSeg [aria-pressed="true"], #upSort [aria-pressed="true"]')].map(b => getComputedStyle(b).backgroundColor);
+      return { look: document.documentElement.dataset.look, dMid: v('--d-mid'), dFast: v('--d-fast'), pop: v('--ease-pop'), out: v('--ease-out'), s4: v('--s4'), s6: v('--s6'), shine: v('--shine'), glow: v('--glow-gold'),
+        primImg: prim ? getComputedStyle(prim).backgroundImage : 'no button', accent, segs };
+    });
+    for (const look of ['dark', 'light']) {
+      if (look === 'light') { await up.click('#setBtn'); await up.click('#setSeg [data-sp=disp]'); await up.click('#lookSeg [data-look=light]'); await up.click('#setClose'); await up.waitForTimeout(700); }   // let the colour transitions finish (slow under load)
+      const u = await ui();
+      check(u.look === look && u.dMid === '260ms' && u.dFast === '140ms' && /cubic-bezier/.test(u.pop) && /cubic-bezier/.test(u.out) && u.s4 === '16px' && u.s6 === '32px' && u.shine && u.glow, 'v73: shared tokens exist in the ' + look + ' look', u);
+      check(u.primImg !== 'none' && u.primImg !== 'no button', 'v73: primary buttons have a shine in the ' + look + ' look', u.primImg);
+      check(u.segs.length >= 2 && u.segs.every(c => c === u.accent), 'v73: selected segments use the accent in the ' + look + ' look', { accent: u.accent, segs: u.segs });
+    }
+    // English upgrade tags use the English number format (+0.5 %, not +0,5 %)
+    await up.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await up.waitForTimeout(400);
+    const tags = await up.evaluate(() => [...document.querySelectorAll('#upList .row')].filter(r => /^s\d+$/.test(r.dataset.id)).map(r => r.querySelector('.tag').textContent));
+    check(tags.length > 0 && tags.every(t => /^\+0\.5\s?%$/.test(t)), 'v73: English upgrade tags use a decimal point', tags);
+    // phone sideways, light look: still no sideways scrolling
+    await up.setViewportSize({ width: 844, height: 390 }); await up.waitForTimeout(300);
+    for (const tab of ['build', 'up', 'ach']) {
+      await up.evaluate(t => document.querySelector('.tab[data-tab="' + t + '"]').click(), tab); await up.waitForTimeout(250);
+      const over = await up.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      check(over <= 1, 'v73: no sideways scrolling at 844×390 in the light look (' + tab + ')', over);
+    }
+    await uctx.close();
+
+    // header and cookie area: the chips under the counter, the top bar, the tab bar and the sticky mini counter
+    const rvL = [0, 1, 2].map(i => [Date.now() - i * 6e4, 4 + (i % 2), 'mid' + i, i, [0, 1]]);
+    const stageM = p => p.evaluate(() => {
+      const vis = e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      const chips = [...document.querySelectorAll('#stage .kps, #qChip, #rvChip, #buffs > *')].filter(vis);
+      const tb = document.querySelector('.tabs'), tbr = tb.getBoundingClientRect(), shown = [...tb.querySelectorAll('.tab')].filter(vis);
+      const row = document.querySelector('#buildList .row'), bar = document.querySelector('.tabbar').getBoundingClientRect();
+      const to = document.querySelector('.toasts'), tor = to.getBoundingClientRect();
+      // rows of the wrapping chip line: an item starts a new row when it sits below everything placed so far
+      let rows = 0, bottom = -1e9;
+      chips.map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top).forEach(r => { if (r.top >= bottom - 1) { rows++; bottom = r.bottom; } else bottom = Math.max(bottom, r.bottom); });
+      return { chips: chips.map(e => e.id || e.className), rows, hdr: document.querySelector('header.top').getBoundingClientRect().height,
+        row1: row ? row.getBoundingClientRect().top : 9999, sw: tb.scrollWidth, cw: tb.clientWidth, scrolls: tb.classList.contains('scrolls'), tabs: shown.length,
+        inBar: shown.every(t => { const r = t.getBoundingClientRect(); return r.top >= tbr.top - 1 && r.bottom <= tbr.bottom + 1; }),
+        barTop: bar.top, barFixed: getComputedStyle(document.querySelector('.tabbar')).position === 'fixed', toastBottom: tor.bottom - parseFloat(getComputedStyle(to).paddingBottom),
+        name: vis(document.getElementById('plName')), over: document.documentElement.scrollWidth - innerWidth, scrollY: scrollY };
+    });
+    const tabEnds = p => p.evaluate(async () => {
+      const tb = document.querySelector('.tabs'), shown = [...tb.querySelectorAll('.tab')].filter(t => !t.hidden && t.getClientRects().length);
+      const last = shown.reduce((a, t) => (t.getBoundingClientRect().left > a.getBoundingClientRect().left ? t : a));
+      last.click(); await new Promise(r => setTimeout(r, 700));
+      const r = last.getBoundingClientRect(), br = tb.getBoundingClientRect();
+      const ok = r.left >= br.left - 1 && r.right <= br.right + 1;
+      document.querySelector('.tab[data-tab="build"]').click(); await new Promise(r => setTimeout(r, 400));
+      return { ok, tab: last.dataset.tab, r: [r.left, r.right], br: [br.left, br.right] };
+    });
+    const sctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE));
+    await sctx.route(LB + '/**', handle); await sctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await sctx.addInitScript(s => { try { if (!localStorage.getItem('keksfabrik-save-v1')) localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }), rv: { l: rvL, nx: 300, kp: 0, ck: 0, gd: 0, b5: 1 } }));
+    const sp = await sctx.newPage(); sp.on('pageerror', e => errors.push('v73 phone: ' + e.message));
+    sp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 phone: ' + m.text()); });
+    await sp.goto(url); await sp.waitForTimeout(900);
+    await sp.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+    await sp.evaluate(() => { document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; }); window.scrollTo(0, 0); }); await sp.waitForTimeout(500);
+    let sm = await stageM(sp);
+    check(sm.chips.includes('rvChip') && sm.chips.includes('qChip') && sm.rows <= 2, 'v73: the stage is tidy on a phone (the chips under the counter take at most 2 rows)', sm);
+    check(sm.hdr <= 64, 'v73: the top bar fits in one row on a phone', sm.hdr);
+    check(sm.scrollY === 0 && sm.barFixed && sm.row1 + 60 <= sm.barTop, 'v73: phone shows a building on the first screen (its name and price line above the tab bar)', sm);
+    // the row count is real: squeezed into a narrow column the same chips take 3 rows or more
+    await sp.evaluate(() => { document.getElementById('stChips').style.maxWidth = '150px'; });
+    const sq = await stageM(sp);
+    await sp.evaluate(() => { document.getElementById('stChips').style.maxWidth = ''; });
+    check(sq.rows >= 3, 'v73: the chip row wraps (squeezed to 150 px it takes 3 rows, so the 2-row checks mean something)', sq);
+    check(sm.tabs >= 6 && sm.inBar && (sm.sw <= sm.cw + 1 || sm.scrolls), 'v73: every tab is reachable on a phone (one row, the bar scrolls with a fade when it is too wide)', sm);
+    check(sm.barFixed && sm.toastBottom <= sm.barTop + 1, 'v73: messages stay above the phone tab bar', sm);
+    const te = await tabEnds(sp);
+    check(te.ok, 'v73: choosing the last tab on a phone scrolls it fully into view', te);
+    // the mini counter appears once the big counter has scrolled away, with the same numbers
+    await sp.evaluate(() => window.scrollTo(0, 0)); await sp.waitForTimeout(500);
+    check(!(await sp.isVisible('#v73Mini')), 'v73: no mini counter while the big counter is on screen');
+    await sp.evaluate(() => document.querySelector('#buildList .row:nth-child(4)').scrollIntoView({ block: 'center' }));
+    const miniOn = await waitTrue(sp, () => { const m = document.getElementById('v73Mini'); return !!m && getComputedStyle(m).visibility === 'visible' && +getComputedStyle(m).opacity > .9; }, 3000);
+    const mt = await sp.evaluate(() => ({ mini: document.getElementById('v73Mini').textContent, count: document.getElementById('count').textContent, kps: document.getElementById('kps').textContent }));
+    check(miniOn && mt.mini.includes(mt.count) && mt.mini.includes(mt.kps), 'v73: the sticky mini counter shows cookies and per second once the counter scrolls away', mt);
+    await sp.evaluate(() => window.scrollTo(0, 0));
+    check(await waitTrue(sp, () => getComputedStyle(document.getElementById('v73Mini')).visibility === 'hidden', 3000), 'v73: the mini counter hides again at the top');
+    // light look on a phone: still tidy
+    await sp.evaluate(() => { document.querySelector('#setBtn').click(); document.querySelector('#setSeg [data-sp=disp]').click(); document.querySelector('#lookSeg [data-look=light]').click(); document.querySelector('#setClose').click(); });
+    await sp.waitForTimeout(400); sm = await stageM(sp);
+    check(sm.rows <= 2 && sm.hdr <= 64 && sm.over <= 1, 'v73: the phone stage and top bar are tidy in the light look too', sm);
+    // phone sideways: the bakery name is in the top bar, the tabs stay in one row
+    await sp.setViewportSize({ width: 844, height: 390 }); await sp.waitForTimeout(500);
+    sm = await stageM(sp);
+    check(sm.name && sm.hdr <= 56 && sm.over <= 1, 'v73: the sideways phone top bar shows the bakery name', sm);
+    check(sm.inBar && (sm.sw <= sm.cw + 1 || sm.scrolls), 'v73: every tab is reachable on a sideways phone', sm);
+    await sctx.close();
+    // desktop and tablet: tidy stage, tabs that fit or scroll with a fade, no mini counter
+    for (const [dev, opts] of [['desktop', { viewport: { width: 1280, height: 820 } }], ['tablet', { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }]]) {
+      const dctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+      await dctx.route(LB + '/**', handle); await dctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      await dctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, Object.assign({}, uiSave, { rv: { l: rvL, nx: 300, kp: 0, ck: 0, gd: 0, b5: 1 } }));
+      const dp = await dctx.newPage(); dp.on('pageerror', e => errors.push('v73 ' + dev + ': ' + e.message));
+      await dp.goto(url); await dp.waitForTimeout(900);
+      await dp.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+      await dp.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await dp.waitForTimeout(500);
+      const dm = await stageM(dp);
+      check(dm.chips.includes('rvChip') && dm.rows <= 2, 'v73: the stage is tidy on ' + dev + ' (the chips under the counter take at most 2 rows)', dm);
+      check(dm.tabs >= 6 && dm.inBar && (dm.sw <= dm.cw + 1 || dm.scrolls), 'v73: every tab is reachable on ' + dev, dm);
+      const de = await tabEnds(dp);
+      check(de.ok, 'v73: the last tab on ' + dev + ' can be seen fully', de);
+      await dp.evaluate(() => window.scrollTo(0, 2000)); await dp.waitForTimeout(500);
+      check(!(await dp.isVisible('#v73Mini')), 'v73: the mini counter is only for phones held upright (' + dev + ')');
+      // the enlarged ⓘ hit area must not cover the edge of the buy button; with a fine mouse the buy button points at the details
+      await dp.evaluate(() => { document.querySelector('.tab[data-tab="build"]').click(); window.scrollTo(0, 0); }); await dp.waitForTimeout(300);
+      const hit = await dp.evaluate(() => {
+        const row = document.querySelector('#buildList .row:not(.locked)'), pr = row.querySelector('.price'); pr.scrollIntoView({ block: 'center' });
+        const r = pr.getBoundingClientRect(), pts = [[r.right - 12, r.bottom - 2], [r.right - 2, r.bottom - 12]].map(([x, y]) => document.elementFromPoint(x, y)), e = pts.find(q => !q || !pr.contains(q)) || pts[0];
+        return { hit: e ? (e.className || e.tagName) : null, ok: !!e && pr.contains(e), desc: pr.getAttribute('aria-describedby'), det: !!(pr.getAttribute('aria-describedby') && document.getElementById(pr.getAttribute('aria-describedby'))) };
+      });
+      check(hit.ok, 'v73: the bottom-right corner of the buy button is the button on ' + dev, hit);
+      check(hit.det, 'v73: the buy button points at the card details (aria-describedby) on ' + dev, hit);
+      await dctx.close();
+    }
+    // building cards (v73 task 5): one main number, details on demand, a real buy button, compact controls, long text fits
+    {
+      const cardSave = Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }) });
+      const cardCtx = async opts => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} }, cardSave);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 cards: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 cards: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv,.toasts{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(400);
+        return { ctx, p };
+      };
+      const card = (p, i) => p.evaluate(i => {
+        const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0;
+        const r = document.querySelector('#buildList .row[data-i="' + i + '"]'), st = r.querySelector('.st'), inf = r.querySelector('.binf'), pr = r.querySelector('.price');
+        return { mains: [...r.querySelectorAll('.main')].filter(vis).length, main: (r.querySelector('.main') || {}).textContent || '', st: vis(st), stText: vis(st) ? st.innerText : '',
+          fl: vis(r.querySelector('.fl')), bar: vis(r.querySelector('.msbar')), open: r.dataset.open || '', h: Math.round(r.getBoundingClientRect().height),
+          own: r.querySelector('.own').textContent, inf: !!inf && inf.tagName === 'BUTTON' && vis(inf), exp: inf ? inf.getAttribute('aria-expanded') : null, label: inf ? inf.getAttribute('aria-label') : '',
+          price: pr.tagName, priceBg: getComputedStyle(pr).backgroundColor };
+      }, i);
+      const { ctx: pctx, p: cp } = await cardCtx(PHONE);
+      let c1 = await card(cp, 1);
+      check(c1.mains === 1 && /^\+\S+ per second$/.test(c1.main) && !c1.st && !c1.fl && c1.bar && c1.h <= 96, 'v73: building cards show one main number (+X per second), the details and flavor are hidden, the milestone bar stays', c1);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      const c2 = await card(cp, 1);
+      check(c2.open === '1' && c2.st && /Payback/.test(c2.stText) && /Milestone/.test(c2.stText) && c2.exp === 'true' && c2.own === c1.own && /details/i.test(c2.label), 'v73: details stay reachable (the info button opens payback and milestone and buys nothing)', c2);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      c1 = await card(cp, 1);
+      check(c1.open === '' && !c1.st && c1.exp === 'false', 'v73: a second tap on the info button closes the details', c1);
+      await cp.tap('#buildList .row[data-i="1"] .binf'); await cp.waitForTimeout(250);
+      await cp.tap('#buildList .row[data-i="1"] .st'); await cp.waitForTimeout(250);
+      const c3 = await card(cp, 1);
+      check(c3.open === '' && !c3.st && c3.own === c1.own, 'v73: tapping the open details closes them and buys nothing', c3);
+      await cp.focus('#buildList .row[data-i="1"] .binf'); await cp.keyboard.press('Enter'); await cp.waitForTimeout(250);
+      const ck = await card(cp, 1);
+      check(ck.open === '1' && ck.st && ck.own === c1.own, 'v73: the info button works with the keyboard', ck);
+      await cp.keyboard.press('Enter'); await cp.waitForTimeout(150);
+      // the price is a real buy button: affordable and too expensive look different, tapping it buys
+      const pb = await cp.evaluate(() => {
+        const rs = [...document.querySelectorAll('#buildList .row:not([hidden]):not(.locked)')], can = rs.find(r => r.classList.contains('can')), no = rs.find(r => !r.classList.contains('can'));
+        const st = r => r && { tag: r.querySelector('.price').tagName, bg: getComputedStyle(r.querySelector('.price')).backgroundColor, fg: getComputedStyle(r.querySelector('.price')).color };
+        return { can: st(can), no: st(no), canI: can ? can.dataset.i : null };
+      });
+      check(pb.can && pb.no && pb.can.tag === 'BUTTON' && pb.can.bg !== pb.no.bg && pb.can.fg !== pb.no.fg, 'v73: the price reads as a buy button, affordable and too expensive look different', pb);
+      const own0 = await cp.evaluate(i => document.querySelector('#buildList .row[data-i="' + i + '"] .own').textContent, pb.canI);
+      await cp.tap('#buildList .row[data-i="' + pb.canI + '"] .price'); await cp.waitForTimeout(300);
+      const own1 = await cp.evaluate(i => document.querySelector('#buildList .row[data-i="' + i + '"] .own').textContent, pb.canI);
+      check(+own1 > +own0, 'v73: tapping the buy button buys the building', { own0, own1 });
+      // controls: amount, list/grid and best buy in at most two rows on a phone; the automation % behind a small button
+      const ctl = () => cp.evaluate(() => {
+        const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+        const box = document.querySelector('.bctl'), tg = document.getElementById('budTg');
+        return { h: box ? Math.round(box.getBoundingClientRect().height) : 999, amt: vis(document.getElementById('amountSeg')), bv: vis(document.getElementById('bviewSeg')), best: vis(document.getElementById('bestBtn')),
+          bud: vis(document.querySelector('[data-pane="build"] .seg.bud')), tg: vis(tg), exp: tg && tg.getAttribute('aria-expanded'), tgl: tg ? (tg.getAttribute('aria-label') || '') + ' ' + tg.textContent : '' };
+      });
+      let cc = await ctl();
+      check(cc.amt && cc.bv && cc.best && cc.tg && !cc.bud && cc.exp === 'false' && cc.h <= 96 && /Automation/.test(cc.tgl), 'v73: the build controls are compact on a phone (automation % behind a button)', cc);
+      await cp.tap('#budTg'); await cp.waitForTimeout(200);
+      cc = await ctl();
+      await cp.tap('[data-pane="build"] .seg.bud [data-bud="10"]'); await cp.waitForTimeout(200);
+      const bud = await cp.evaluate(() => document.querySelector('[data-pane="build"] .seg.bud [data-bud="10"]').getAttribute('aria-pressed') + ' ' + document.getElementById('budTg').textContent);
+      check(cc.bud && cc.exp === 'true' && /^true .*10\s?%/.test(bud), 'v73: the automation button shows the % switch, and it still works', { cc, bud });
+      // grid view keeps working: price visible, details hidden
+      await cp.tap('#bviewSeg [data-bv=grid]'); await cp.waitForTimeout(250);
+      const g = await card(cp, 1);
+      check(await cp.evaluate(() => document.getElementById('buildList').classList.contains('bgrid')) && !g.st && g.price === 'BUTTON', 'v73: the grid view still works with the new cards', g);
+      await cp.tap('#bviewSeg [data-bv=list]'); await cp.waitForTimeout(200);
+      // very long names and huge prices wrap or shrink inside the card (phone upright and sideways, German)
+      const fits = () => cp.evaluate(() => {
+        const r = document.querySelector('#buildList .row[data-i="1"]');
+        r.querySelector('.nmt').textContent = 'Teigfinger-Meisterklasse-Großbäckereimaschinenhalle'; r.querySelector('.pv').textContent = '1,23 Quattuordezillionen';
+        r.querySelector('.main').textContent = '+456,78 Quattuordezillionen pro Sekunde'; r.querySelector('.pq').textContent = 'in über 1 Jahr';
+        const rr = r.getBoundingClientRect(), pr = r.querySelector('.price').getBoundingClientRect(), out = [];
+        // everything inside the card; the name and main line end before the price; the price text fits its button
+        r.querySelectorAll('.ico, .info, .nmt, .own, .main, .binf, .price, .pv, .pq').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < rr.left - 1 || b.right > rr.right + 1 || b.top < rr.top - 1 || b.bottom > rr.bottom + 1)) out.push(e.className); });
+        r.querySelectorAll('.nmt, .own, .main, .binf, .msl').forEach(e => { [...e.getClientRects()].forEach(b => { if (b.width && b.right > pr.left + 1 && b.left < pr.right - 1 && b.bottom > pr.top + 1 && b.top < pr.bottom - 1) out.push(e.className + ' under the price'); }); });
+        r.querySelectorAll('.price, .pv, .pq').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push(e.className + ' overflows'); });
+        return { out, inView: rr.right <= innerWidth + 1, over: document.documentElement.scrollWidth - innerWidth };
+      });
+      for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+        await cp.setViewportSize(vp); await cp.waitForTimeout(300);
+        const f = await fits();
+        check(!f.out.length && f.inView && f.over <= 1, 'v73: a very long name and a huge price stay inside the card at ' + vp.width + '×' + vp.height, f);
+      }
+      await pctx.close();
+      // desktop: the details show on hover as a card on top, so the list doesn't jump
+      const { ctx: dctx2, p: dp2 } = await cardCtx({ viewport: { width: 1280, height: 820 } });
+      const d0 = await card(dp2, 2);
+      const dInf = await dp2.evaluate(() => { const b = document.querySelector('#buildList .row[data-i="2"] .binf'); return !!b && b.getClientRects().length > 0; });
+      await dp2.hover('#buildList .row[data-i="2"] .main'); await dp2.waitForTimeout(600);
+      const d1 = await card(dp2, 2), y3 = await dp2.evaluate(() => document.querySelector('#buildList .row[data-i="3"]').getBoundingClientRect().top);
+      await dp2.mouse.move(5, 5); await dp2.waitForTimeout(500);
+      const d2 = await card(dp2, 2), y3b = await dp2.evaluate(() => document.querySelector('#buildList .row[data-i="3"]').getBoundingClientRect().top);
+      check(!d0.st && d1.st && /Payback/.test(d1.stText) && d1.h === d0.h && Math.abs(y3 - y3b) < 1 && !d2.st && !dInf, 'v73: on desktop the details show on hover without moving the list', { d0, d1, d2, y3, y3b, dInf });
+      const dc = await dp2.evaluate(() => Math.round(document.querySelector('.bctl').getBoundingClientRect().height));
+      check(dc <= 52, 'v73: the build controls fit in one row on desktop', dc);
+      await dctx2.close();
+    }
+    // dialogs and rewards (v73 task 7): windows pop in, a real reward glows with confetti above the dim backdrop, notices stay calm, settings and goals panels
+    {
+      const dlgCtx = async (opts, ret, chests) => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.route(/rpc\/kf_now/, r => r.fulfill({ contentType: 'application/json', body: String(Date.now()) }));
+        await ctx.addInitScript(([s, ch]) => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', ch); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} },
+          [Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }), ret }), chests]);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 dialogs: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 dialogs: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(400);
+        return { ctx, p };
+      };
+      const rwState = p => p.evaluate(() => {
+        const ov = document.getElementById('rwOv'), conf = [...document.querySelectorAll('.conf')];
+        return { open: !ov.hidden, kind: ov.dataset.kind || '', title: document.getElementById('rwT').textContent, btn: document.getElementById('rwClose').textContent.trim(),
+          anim: getComputedStyle(ov.querySelector('.dlg')).animationName, conf: conf.length, confZ: conf.length ? +getComputedStyle(conf[0]).zIndex : 0, ovZ: +getComputedStyle(ov).zIndex,
+          glow: getComputedStyle(document.getElementById('rwBurst'), '::before').content };
+      });
+      // a notice (the "come back tomorrow" card): pops in calmly, neutral button, no confetti
+      const { ctx: nctx, p: np } = await dlgCtx({ viewport: { width: 1280, height: 820 } }, { n: 0, a: '9999-12-31', s: '' }, '0');
+      await waitTrue(np, () => !document.querySelector('.conf'), 6000);
+      await np.click('#retChip'); await np.waitForTimeout(80);
+      let rs = await rwState(np);
+      check(rs.open && /Come back tomorrow/.test(rs.title) && /pop/.test(rs.anim) && rs.kind !== 'reward', 'v73: the reward window opens with a pop', rs);
+      check(rs.btn === 'OK' && rs.conf === 0 && rs.glow === 'none', 'v73: a notice in the reward window is calm (OK button, no glow, no confetti)', rs);
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      // dialogs fade in: the opening keyframe of the Settings window starts at opacity 0 (a duplicate keyframe name once replaced it with the popShine one)
+      await np.click('#setBtn');
+      const dk = await np.evaluate(() => { const an = document.querySelector('#setOv>.dlg').getAnimations().map(x => ({ n: x.animationName, kf: x.effect.getKeyframes()[0] })); return an.map(x => ({ n: x.n, op: x.kf.opacity })); });
+      check(dk.length > 0 && dk.some(x => /^v73/.test(x.n) && +x.op === 0), 'v73: the Settings window opens with a fade (first keyframe has opacity 0)', dk);
+      await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.emulateMedia({ reducedMotion: 'reduce' });
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      check(rs.open && rs.anim === 'none', 'v73: with reduced motion the window opens without the pop', rs);
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      // the player chose "On" themselves: the device's reduce-motion setting no longer cuts the dialog animations in half
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=on]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      const onM = await np.evaluate(() => document.documentElement.dataset.motion);
+      check(rs.open && onM === 'on' && /pop/.test(rs.anim), 'v73: with reduced motion but animations set to On the window still pops', { rs, onM });
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=sys]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.emulateMedia({ reducedMotion: 'no-preference' });
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=off]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      await np.click('#rwClose'); await np.waitForTimeout(80);
+      check(rs.open && rs.anim === 'none' && await np.evaluate(() => document.getElementById('rwOv').hidden), 'v73: with animations off the window opens without the pop and still closes', rs);
+      await nctx.close();
+      // a real reward (the welcome chest opens): glow behind the icon, confetti drawn above the dim backdrop, a happy button
+      const { ctx: rctx, p: rp } = await dlgCtx({ viewport: { width: 1280, height: 820 } }, { n: 0, a: '2000-01-01', s: '' }, '0');
+      const ready = await waitTrue(rp, () => document.getElementById('retChip').classList.contains('ready'), 12000);
+      await rp.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await rp.waitForTimeout(250);
+      await waitTrue(rp, () => !document.querySelector('.conf'), 6000);
+      await rp.click('#retChip'); await rp.waitForTimeout(100);
+      rs = await rwState(rp);
+      check(ready && rs.open && /Chest opened/.test(rs.title) && rs.kind === 'reward' && /pop/.test(rs.anim) && rs.glow !== 'none' && rs.btn === 'Great!', 'v73: a reward opens with a pop, a glow behind the icon and a happy button', rs);
+      check(rs.conf > 0 && rs.confZ > rs.ovZ, 'v73: opening a reward throws confetti above the dim backdrop', rs);
+      await rctx.close();
+      // phone: settings switches, the device switch fits, the header stays on top; goals without a stray frame or cut labels
+      const { ctx: sctx2, p: sp2 } = await dlgCtx(PHONE, { n: 3, a: '', s: '' }, '3');
+      await settings(sp2, 'disp'); await sp2.waitForTimeout(400);
+      const st = await sp2.evaluate(() => {
+        const dr = document.querySelector('#setOv .dlg').getBoundingClientRect(), ds = document.getElementById('devSeg'), r = ds.getBoundingClientRect();
+        const cut = [...ds.querySelectorAll('button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent);
+        const segs = [...document.querySelectorAll('#setOv .seg')].filter(s => s.getClientRects().length && (s.getBoundingClientRect().right > dr.right - 1 || s.scrollWidth > s.clientWidth + 1)).map(s => s.id || s.className);
+        const cb = document.getElementById('compactChk'), cr = cb.getBoundingClientRect();
+        return { dev: [r.left, r.right], dlg: [dr.left, dr.right], over: ds.scrollWidth - ds.clientWidth, cut, segs, app: getComputedStyle(cb).appearance, w: cr.width, h: cr.height };
+      });
+      check(st.dev[1] <= st.dlg[1] - 8 && st.over <= 1 && !st.cut.length && !st.segs.length, 'v73: the settings device switch fits on a phone held upright (no overflow)', st);
+      check(st.app === 'none' && st.w >= 36 && st.h >= 20, 'v73: settings checkboxes look like game switches', st);
+      const sw0 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      await sp2.click('#compactChk'); const sw1 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      await sp2.click('#compactChk'); const sw2 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      check(sw1 === !sw0 && sw2 === sw0, 'v73: the switches still toggle the real checkboxes', { sw0, sw1, sw2 });
+      const sticky = await sp2.evaluate(async () => { const d = document.querySelector('#setOv .dlg'); d.scrollTop = 700; await new Promise(r => setTimeout(r, 100)); const dt = d.getBoundingClientRect().top; return { top: d.scrollTop, dt, q: document.getElementById('setQ').getBoundingClientRect().top - dt, s: document.getElementById('setSeg').getBoundingClientRect().bottom - dt }; });
+      check(sticky.top > 100 && sticky.q >= -1 && sticky.s <= 200, 'v73: the settings title, search and sections stay on top while scrolling', sticky);
+      await sp2.click('#setClose'); await sp2.waitForTimeout(250);
+      const goalsM = () => sp2.evaluate(() => {
+        document.querySelector('.tab[data-tab="ach"]').click();
+        const s = document.getElementById('gSeg'), cs = getComputedStyle(s);
+        const cut = [...s.querySelectorAll('.gl')].filter(l => l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > l.closest('button').getBoundingClientRect().right + 1).map(l => l.textContent);
+        return { b: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth], cut, days: [...document.querySelectorAll('.lday')].map(d => Math.round(d.getBoundingClientRect().width)) };
+      });
+      await goalsM(); await sp2.waitForTimeout(400);
+      let gm = await goalsM();
+      check(gm.b.every(x => x === '0px'), 'v73: the goals tiles (#gSeg) have no stray frame', gm);
+      check(!gm.cut.length, 'v73: goals hub labels are not cut off on a phone', gm);
+      await sp2.setViewportSize({ width: 820, height: 1180 }); await sp2.waitForTimeout(500);
+      gm = await goalsM();
+      check(!gm.cut.length && gm.days.length === 7 && Math.min(...gm.days) >= 72, 'v73: goals labels and login-streak days have room on a tablet', gm);
+      await sctx2.close();
+    }
+    // animations (v73 task 8): flying cookies on a buy (capped, none with motion off), the sliding tab underline, no transform on the store, shake leaves the wrap alone
+    {
+      const anCtx = async (opts, extra) => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.addInitScript(s => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', '3'); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} },
+          Object.assign({}, uiSave, { cookies: 1e12, opt: Object.assign({}, uiSave.opt, { vib: false }) }, extra || {}));
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 motion: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 motion: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint,#rwOv{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(300);
+        return { ctx, p };
+      };
+      const flyN = p => p.evaluate(() => document.querySelectorAll('.fly').length);
+      const { ctx: mctx, p: mp } = await anCtx({ viewport: { width: 1280, height: 820 } });
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="build"]').click()); await mp.waitForTimeout(300);
+      await mp.click('#buildList .row[data-i="0"] .price');
+      const flySeen = await waitTrue(mp, () => document.querySelectorAll('.fly').length > 0, 300);
+      await mp.waitForTimeout(1500); const flyLeft = await flyN(mp);
+      check(flySeen && flyLeft === 0, 'v73: buying a building sends flying cookies', { flySeen, flyLeft });
+      // 30 quick buys: never more than 12 cookies in the air
+      const flyMax = await mp.evaluate(async () => {
+        const r = document.querySelector('#buildList .row[data-i="1"]'); let mx = 0;
+        const t = setInterval(() => { mx = Math.max(mx, document.querySelectorAll('.fly').length); }, 5);
+        for (let i = 0; i < 30; i++) { r.click(); mx = Math.max(mx, document.querySelectorAll('.fly').length); await new Promise(z => setTimeout(z, 15)); }
+        await new Promise(z => setTimeout(z, 300)); clearInterval(t); return mx;
+      });
+      check(flyMax > 0 && flyMax <= 12, 'v73: buying fast keeps at most 12 flying cookies', flyMax);
+      // the tab underline slides under the open tab
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await mp.waitForTimeout(500);
+      const inkM = q => q.evaluate(() => {
+        const ink = document.getElementById('tabInk'), t = document.querySelector('.tab[aria-selected="true"]');
+        if (!ink || !t) return { ink: !!ink, t: !!t };
+        const a = ink.getBoundingClientRect(), b = t.getBoundingClientRect();
+        return { tab: t.dataset.tab, ink: [Math.round(a.left), Math.round(a.right), Math.round(a.top)], t: [Math.round(b.left), Math.round(b.right), Math.round(b.bottom)], w: a.width, vis: getComputedStyle(ink).opacity !== '0' && getComputedStyle(ink).display !== 'none', old: getComputedStyle(t, '::after').content };
+      });
+      let ink = await inkM(mp);
+      check(ink.tab === 'up' && ink.w > 0 && ink.vis && ink.ink[0] < ink.t[1] && ink.ink[1] > ink.t[0] && ink.old === 'none', 'v73: the tab underline follows the open tab', ink);
+      // motion off: no flying cookies at all
+      await settings(mp, 'disp'); await mp.click('#motSeg [data-v=off]'); await mp.click('#setClose'); await mp.waitForTimeout(250);
+      await mp.evaluate(() => document.querySelector('.tab[data-tab="build"]').click()); await mp.waitForTimeout(200);
+      const offMax = await mp.evaluate(async () => {
+        const r = document.querySelector('#buildList .row[data-i="0"]'); let mx = 0;
+        for (let i = 0; i < 5; i++) { r.click(); await new Promise(z => setTimeout(z, 40)); mx = Math.max(mx, document.querySelectorAll('.fly').length); }
+        return mx;
+      });
+      check(offMax === 0, 'v73: motion off makes no flying cookies', offMax);
+      await mctx.close();
+      // phone: the store (which holds the fixed tab bar) never gets a transform animation; the underline follows the open tab; shake leaves the wrap alone
+      const { ctx: pctx, p: pp } = await anCtx(PHONE, { chips: 150, opt: Object.assign({}, uiSave.opt, { vib: false, ask: false }) });
+      const storeAnim = await pp.evaluate(async () => {
+        const st = document.querySelector('.store'), seen = new Set(); let n = 0;
+        const t0 = performance.now();
+        document.querySelector('.tab[data-tab="up"]').click();
+        await new Promise(res => { const f = () => { seen.add(getComputedStyle(st).animationName); n = Math.max(n, st.getAnimations().length); if (performance.now() - t0 < 600) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+        document.querySelector('.tab[data-tab="build"]').click();
+        await new Promise(r => setTimeout(r, 400));
+        seen.add(getComputedStyle(st).animationName); return { names: [...seen], n };
+      });
+      check(storeAnim.names.length === 1 && storeAnim.names[0] === 'none' && storeAnim.n === 0, 'v73: no transform animation on the store', storeAnim);
+      await pp.evaluate(() => document.querySelector('.tab[data-tab="up"]').click()); await pp.waitForTimeout(500);
+      ink = await inkM(pp);
+      check(ink.tab === 'up' && ink.w > 0 && ink.ink[0] < ink.t[1] && ink.ink[1] > ink.t[0], 'v73: the tab underline follows the open tab on a phone', ink);
+      // rebirth shakes the screen: the cookie area moves, the wrap (with the fixed tab bar inside) never does
+      const sh = await pp.evaluate(async () => {
+        document.querySelector('.tab[data-tab="asc"]').click(); await new Promise(r => setTimeout(r, 200));
+        const sb = document.querySelector('#ascSeg [data-as="reb"]'); if (!sb) return { err: 'no rebirth tab' }; sb.click(); await new Promise(r => setTimeout(r, 200));
+        const go = document.querySelector('[data-reb="go"]'); if (!go) return { err: 'no rebirth button' }; go.click();
+        const w = document.querySelector('.wrap'), s = document.querySelector('.stage'); let wn = 0, sn = 0; const t0 = performance.now();
+        await new Promise(res => { const f = () => { wn = Math.max(wn, w.getAnimations().length); sn = Math.max(sn, s.getAnimations().length); if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+        return { wn, sn };
+      });
+      check(!sh.err && sh.wn === 0 && sh.sn > 0, 'v73: shake never moves the wrap', sh);
+      await pctx.close();
+    }
+    // end of the building card checks
   }
 
   // 6. Layout: nothing sticks out sideways on a phone

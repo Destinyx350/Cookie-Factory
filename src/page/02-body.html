@@ -22,9 +22,9 @@
       <div class="stage-in">
         <div class="count" id="count">0</div>
         <div class="unit" data-i18n="cookies"></div>
-        <div class="kps"><span data-i18n="per_sec"></span> <span id="kps">0</span></div><div class="qchip" id="qChip" hidden></div>
+        <div class="stchips" id="stChips"><div class="kps"><span class="kpsl" data-i18n="per_sec"></span> <span id="kps">0</span></div><div class="qchip" id="qChip" hidden></div><div class="buffs" id="buffs"></div></div>
         <div class="wxfx" id="wxfx" aria-hidden="true"></div>
-        <div class="buffs" id="buffs"></div><div class="gevbar" id="gevBar" hidden></div>
+        <div class="gevbar" id="gevBar" hidden></div>
         <div class="combo" id="combo" hidden><b id="comboT"></b><span class="cbar"><i id="comboW"></i></span></div>
         <div class="cookie-stage" id="cookieStage">
           <button type="button" class="cookie" id="cookie" data-aria="aria_cookie"></button>
@@ -39,8 +39,7 @@
     </section>
 
     <section class="store">
-      <div class="hints" id="hints" hidden></div>
-      <div class="tabs" role="tablist">
+      <div class="tabbar"><div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="build" aria-selected="true"><span data-i18n="tab_build"></span></button>
         <button class="tab" role="tab" data-tab="up" aria-selected="false" tabindex="-1"><span data-i18n="tab_up"></span><span class="badge" id="upBadge" hidden>0</span></button>
         <button class="tab" role="tab" data-tab="work" aria-selected="false" tabindex="-1"><span data-i18n="tab_work"></span></button>
@@ -49,10 +48,12 @@
         <button class="tab" role="tab" data-tab="ach" aria-selected="false" tabindex="-1"><span data-i18n="tab_ach"></span><i class="dot" id="gDot" hidden></i></button>
         <button class="tab" role="tab" data-tab="shop" aria-selected="false" tabindex="-1"><span data-i18n="tab_shop"></span><i class="dot" id="shDot" hidden></i></button>
         <button class="tab" role="tab" data-tab="asc" aria-selected="false" tabindex="-1"><span data-i18n="tab_asc"></span><span class="badge" id="ascBadge" hidden>0</span></button>
-      </div>
+      </div></div>
+      <div class="hints" id="hints" hidden></div>
 
       <div class="pane" data-pane="build" role="tabpanel">
         <div id="tutBox"></div>
+        <div class="bctl">
         <div class="amount">
           <span data-i18n="amount"></span>
           <div class="seg" id="amountSeg">
@@ -64,8 +65,12 @@
         </div>
         <div class="qol">
           <button type="button" class="btn sm primary" id="bestBtn"></button>
-          <span class="budlab small"></span>
-          <div class="seg bud"><button type="button" data-bud="10" aria-pressed="false">10 %</button><button type="button" data-bud="25" aria-pressed="false">25 %</button><button type="button" data-bud="50" aria-pressed="true">50 %</button><button type="button" data-bud="100" aria-pressed="false">100 %</button></div>
+          <button type="button" class="btn sm budtg" id="budTg" aria-expanded="false" aria-controls="budBox"></button>
+          <div class="budbox" id="budBox" hidden>
+            <span class="budlab small"></span>
+            <div class="seg bud"><button type="button" data-bud="10" aria-pressed="false">10 %</button><button type="button" data-bud="25" aria-pressed="false">25 %</button><button type="button" data-bud="50" aria-pressed="true">50 %</button><button type="button" data-bud="100" aria-pressed="false">100 %</button></div>
+          </div>
+        </div>
         </div>
         <details class="fold" id="factFold" style="margin-bottom:12px"><summary class="wt" id="factHead"></summary><div class="fact" id="factView"></div></details>
         <div class="list" id="buildList"></div>
@@ -197,9 +202,9 @@
     </section>
   </div>
 </div>
-<div class="overlay" id="setOv" hidden><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="dhead"><h2 id="setT" data-i18n="settings"></h2><button type="button" class="btn sm" id="setClose" data-i18n="news_close"></button></div>
+<div class="overlay" id="setOv" hidden><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="sethead"><div class="dhead"><h2 id="setT" data-i18n="settings"></h2><button type="button" class="btn sm" id="setClose" data-i18n="news_close"></button></div>
 <input type="search" id="setQ" class="setq" autocomplete="off">
-<div class="seg setseg" id="setSeg"><button type="button" data-sp="disp" aria-pressed="true"></button><button type="button" data-sp="snd" aria-pressed="false"></button><button type="button" data-sp="game" aria-pressed="false"></button><button type="button" data-sp="save" aria-pressed="false"></button><!--admin--><button type="button" data-sp="admin" aria-pressed="false" data-i18n="tab_admin"></button><!--/admin--></div>
+<div class="seg setseg" id="setSeg"><button type="button" data-sp="disp" aria-pressed="true"></button><button type="button" data-sp="snd" aria-pressed="false"></button><button type="button" data-sp="game" aria-pressed="false"></button><button type="button" data-sp="save" aria-pressed="false"></button><!--admin--><button type="button" data-sp="admin" aria-pressed="false" data-i18n="tab_admin"></button><!--/admin--></div></div>
 <p class="small" id="setNone" hidden></p>
 <div class="spane" data-spane="opt">
         <div class="optsec" data-sc="disp">
@@ -218,9 +223,9 @@
         <div class="optsec" data-sc="disp">
           <h2 data-i18n="opt_display"></h2>
           <label class="check"><input type="checkbox" id="fx" checked> <span data-i18n="opt_fx"></span></label>
-          <button type="button" class="btn sm" id="tutShow" style="margin-top:10px"></button>
           <label class="check" style="margin-top:10px"><input type="checkbox" id="compactChk"> <span data-i18n="opt_compact"></span></label>
           <div class="setrow"><span data-i18n="opt_look"></span><div class="seg" id="lookSeg"><button type="button" data-look="dark" aria-pressed="true" data-i18n="look_dark"></button><button type="button" data-look="light" aria-pressed="false" data-i18n="look_light"></button><button type="button" data-look="auto" aria-pressed="false" data-i18n="look_auto"></button></div></div>
+          <div class="btns setbtns"><button type="button" class="btn sm" id="tutShow"></button></div>
         </div>
         <div class="optsec" data-sc="disp">
           <h2 id="oAppH"></h2>

@@ -34,7 +34,7 @@ Cookie Factory is a free idle game you play right in your browser, on desktop or
 
 | | |
 | --- | --- |
-| 🏭 **23 buildings** | From the Dough Finger to the Cookie Singularity. Each one shows its output, payback time and progress to the next milestone, as a list or a compact grid. |
+| 🏭 **23 buildings** | From the Dough Finger to the Cookie Singularity. Each card shows what it adds per second, with a buy button and a bar to the next milestone; payback time and more show on hover or with ⓘ. As a list or a compact grid. |
 | ⬆️ **349 upgrades** | Make buildings and clicks much stronger. Turn on auto upgrades or use *Buy all*. |
 | 🤖 **Automation** | *Best buy* picks the smartest purchase, and you choose how much of your cookies automation may spend. |
 | 🧑‍🍳 **Helpers** | Helpers buy buildings, harvest, fight or trade, and level up with experience. |
@@ -49,7 +49,7 @@ Cookie Factory is a free idle game you play right in your browser, on desktop or
 | 🎁 **Secret codes** | Type a code under **Settings → Game** to get cookies, gems or a boost. Each code works once per save. |
 | 📁 **Save files** | Download your save as a file and load it on another device. |
 | 📱 **Install as an app** | Add the game to your home screen. It opens full-screen and works offline. |
-| 📐 **Fits every device** | A clean, modern design with a dark and a light look, smooth windows and calm one-at-a-time messages (all in the notification bell), with separate layouts for phones (upright and sideways), tablets and computers, picked automatically or in **Settings → Display**. Reorder or hide tabs, and phones vibrate softly on taps and achievements. Options for high contrast, less motion and bigger text. |
+| 📐 **Fits every device** | A clean, modern design with a dark and a light look, lively animations (flying cookies, reward reveals with confetti, a sliding tab underline) that follow your device's reduce-motion setting, smooth windows and calm one-at-a-time messages (all in the notification bell), with separate layouts for phones (upright and sideways), tablets and computers, picked automatically or in **Settings → Display**. Reorder or hide tabs, and phones vibrate softly on taps and achievements. Options for high contrast, less motion and bigger text. |
 | 👤 **Accounts** | Create an account with a username and password (no email needed). Your username is your name everywhere (leaderboard, chat, clubs, gifts) and can be changed every 30 days. Your bakery is saved to it automatically, so you can keep playing on any device. A one-time recovery code resets a forgotten password, and you can see and sign out each signed-in device. |
 | 👥 **Bakery clubs** | Start or join a club of up to 30 bakers, chat live with your club (with reactions, a 👋 button and a pinned message), and bake together for weekly prizes for the top 3 clubs. Clubs level up to level 10, and every level gives all members more production and bigger prizes. |
 | 🎁 **Gifts** | Send gems or star crumbs to friends with an account (daily limits keep it fair). |
@@ -80,7 +80,7 @@ Cookie Factory is a free idle game you play right in your browser, on desktop or
 
 Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Computer und auf dem Handy. Klicke auf den großen Keks, baue deine Fabrik aus, stelle Helfer ein und werde vom *Bäckerlehrling* zum Keks-Tycoon.
 
-- 🏭 **23 Gebäude** mit Ertrag, Amortisationszeit und Fortschritt zum nächsten Meilenstein, als Liste oder Raster
+- 🏭 **23 Gebäude** mit Ertrag pro Sekunde, Kauf-Knopf und Balken zum nächsten Meilenstein (Amortisationszeit und mehr beim Zeigen oder über ⓘ), als Liste oder Raster
 - ⬆️ **349 Upgrades**, auf Wunsch automatisch gekauft
 - 🤖 **Automatik**: *Bester Kauf* und ein einstellbares Ausgabelimit
 - 🧑‍🍳 **Helfer**, die kaufen, ernten, kämpfen oder handeln und dabei aufsteigen
@@ -94,7 +94,7 @@ Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Comp
 - 🎁 **Geheime Codes** unter **Einstellungen → Spiel**: Kekse, Edelsteine oder ein Schub, einmal pro Spielstand
 - 📁 **Spielstand als Datei** herunterladen und auf einem anderen Gerät laden
 - 📱 **Als App installieren**: auf dem Startbildschirm, im Vollbild und ohne Internet
-- 📐 **Passt auf jedes Gerät**: klares, modernes Design mit dunklem und hellem Look, sanften Fenstern und ruhigen Meldungen (alle in der Glocke), mit eigenen Layouts für Handy (hochkant und quer), Tablet und Computer; eigene Tab-Reihenfolge, sanfte Vibration auf Handys, dazu hoher Kontrast, weniger Bewegung und größere Schrift
+- 📐 **Passt auf jedes Gerät**: klares, modernes Design mit dunklem und hellem Look, lebendigen Animationen (fliegende Kekse, Belohnungen mit Konfetti, gleitende Tab-Markierung), die der Geräte-Einstellung für weniger Bewegung folgen, sanften Fenstern und ruhigen Meldungen (alle in der Glocke), mit eigenen Layouts für Handy (hochkant und quer), Tablet und Computer; eigene Tab-Reihenfolge, sanfte Vibration auf Handys, dazu hoher Kontrast, weniger Bewegung und größere Schrift
 - 👤 **Konten**: Benutzername und Passwort (ohne E-Mail), deine Bäckerei auf jedem Gerät, Wiederherstellungs-Code bei vergessenem Passwort und eine Liste aller angemeldeten Geräte
 - 👥 **Bäckerei-Clubs** mit bis zu 30 Mitgliedern, Live-Club-Chat mit Reaktionen und angehefteter Nachricht, Wochenpreisen für die Top 3 und Club-Stufen bis 10 mit Bonus für alle Mitglieder
 - 💬 **Feedback senden** unter Einstellungen → Spiel und eine [Datenschutz-Info](https://destinyx350.github.io/Cookie-Factory/privacy.html)
@@ -117,21 +117,23 @@ Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Comp
 
 ## 📝 What's new · Neuigkeiten
 
-### Version 72
-- **Fairer for everyone:** we tested the game for cheat tricks on purpose and closed the holes. Honest players won't notice a thing.
-- Undo only works within the same run, and baking with Space or Enter is limited to 20 a second like clicks.
-- Only the profit from selling stocks counts as baked cookies.
-- Expeditions, the lab, eggs, the garden and welcome chests follow the server time, so setting your device clock ahead no longer helps.
-- Gifts can only come from what your saved game has, gift codes count once per account, and wrong passwords from someone else's device no longer lock you out.
+### Version 73
+- **A fresh look:** matching buttons, chips and cards everywhere, and the light look has purple again with more contrast.
+- **Clearer building cards:** one main number (+X per second) and the price as a real buy button. Payback and milestones show when you point at a card or tap ⓘ.
+- The tab bar always fits (or scrolls with a hint) and has a sliding underline. On phones a small counter at the top keeps your cookies in view while you scroll.
+- **Livelier animations:** cookies fly to the building when you buy, rewards appear with a shine, confetti and counting numbers, and windows open smoothly. Notices are calm with an "OK" button, and Settings have real switches.
+- Motion now follows your device's "reduce motion" setting by default; "On" in Settings turns animations on anyway.
+- Fixed: the phone tab bar jumped when the screen shook, and an upgrade showed "+0,5 %" in English.
 
 <details>
 <summary>Deutsch</summary>
 
-- **Fairer für alle:** Wir haben das Spiel gezielt auf Schummel-Tricks getestet und die Lücken geschlossen. Ehrliche Spieler merken davon nichts.
-- Rückgängig gilt nur noch im selben Durchlauf, und Backen mit Leertaste oder Enter zählt wie Klicks höchstens 20-mal pro Sekunde.
-- Beim Verkauf von Aktien zählt nur der Gewinn als gebackene Kekse.
-- Expeditionen, Labor, Eier, Garten und Willkommens-Truhen richten sich nach der Server-Zeit; die Geräte-Uhr vorzustellen bringt nichts mehr.
-- Geschenke gehen nur aus dem gespeicherten Spielstand, Geschenk-Codes zählen einmal pro Konto, und falsche Passwörter von fremden Geräten sperren dich nicht mehr aus.
+- **Neuer Look:** einheitliche Knöpfe, Chips und Karten überall, und der helle Look hat wieder Lila und mehr Kontrast.
+- **Klarere Gebäude-Karten:** eine Hauptzahl (+X pro Sekunde) und der Preis als echter Kauf-Knopf. Rückzahlung und Meilensteine siehst du beim Zeigen mit der Maus oder über ⓘ.
+- Die Tab-Leiste passt immer (oder scrollt mit Hinweis) und hat eine gleitende Markierung. Am Handy zeigt ein kleiner Zähler oben deine Kekse, während du scrollst.
+- **Lebendigere Animationen:** Kekse fliegen beim Kaufen zum Gebäude, Belohnungen erscheinen mit Glanz, Konfetti und hochzählenden Zahlen, Fenster öffnen sich sanft. Hinweise sind ruhig mit „OK“, und die Einstellungen haben echte Schalter.
+- Bewegung folgt jetzt standardmäßig der Einstellung „Bewegung reduzieren“ deines Geräts; „An“ in den Einstellungen schaltet die Animationen trotzdem ein.
+- Behoben: Die Tab-Leiste am Handy sprang beim Wackeln mit, und ein Upgrade zeigte auf Englisch „+0,5 %“.
 
 </details>
 

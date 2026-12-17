@@ -109,7 +109,8 @@ function lbBanned(){
 }
 
 /* Preise abholen, Sperren und Zurücksetzen vom Admin */
-function lbShowMsg(title,html,icon){$id('rwBurst').textContent=icon||'🏆';$id('rwT').textContent=title;$id('rwBody').innerHTML=html;$id('rwClose').textContent=tt('Super!','Great!');$id('rwOv').hidden=false;$id('rwClose').focus();}
+/* kind 'reward' = echte Belohnung (Glanz, Konfetti, „Super!“); sonst ruhige Nachricht mit „OK“ (Verwarnung, Zurücksetzen, News …) */
+function lbShowMsg(title,html,icon,kind){const rw=kind==='reward';$id('rwOv').dataset.kind=rw?'reward':'note';$id('rwBurst').textContent=icon||(rw?'🏆':'📬');$id('rwT').textContent=title;$id('rwBody').innerHTML=html;$id('rwClose').textContent=rw?tt('Super!','Great!'):'OK';$id('rwOv').hidden=false;$id('rwClose').focus();if(rw&&v73Ready) rwReveal();}
 async function lbCheckStatus(){
   if(!lbOn()||!S.lb.id||lbV2===false) return;
   let st;try{st=await lbApi('rpc/lb_status',{p_id:S.lb.id});}catch(x){if(lbMissing(x)) lbV2=false;return;}
@@ -118,7 +119,7 @@ async function lbCheckStatus(){
     const nm=S.name,l=LANG,id=S.lb.id;
     S=fresh();S.name=nm;S.opt.lang=l;applyLang();rebuildAll();save();
     try{await lbApi('rpc/ack_reset',{p_id:id});}catch(x){}
-    lbShowMsg(tt('Spiel zurückgesetzt','Game reset'),'<p>'+tt('Der Admin der Keksfabrik hat dein Spiel zurückgesetzt. Du startest mit einer frischen Bäckerei.','The admin of Cookie Factory reset your game. You start over with a fresh bakery.')+'</p>');
+    lbShowMsg(tt('Spiel zurückgesetzt','Game reset'),'<p>'+tt('Der Admin der Keksfabrik hat dein Spiel zurückgesetzt. Du startest mit einer frischen Bäckerei.','The admin of Cookie Factory reset your game. You start over with a fresh bakery.')+'</p>','🔄');
     return;
   }
   if(st.banned) lbBanned();
@@ -133,7 +134,7 @@ async function lbCheckStatus(){
       return '<div class="rwline"><span class="rwmed m'+r.place+'">'+['🥇','🥈','🥉'][(r.place|0)-1]+'</span><span><b>'+tt('Platz ','#')+r.place+' · '+per+'</b><small>'+lbPrizeTxt(p)+'</small></span></div>';
     }).join('');
     recalc();save();snd('claim');
-    lbShowMsg(tt('Preis aus der Bestenliste!','Leaderboard prize!'),'<p>'+tt('Du warst ganz vorne dabei. Deine Belohnung:','You made it to the top. Your reward:')+'</p>'+lines);
+    lbShowMsg(tt('Preis aus der Bestenliste!','Leaderboard prize!'),'<p>'+tt('Du warst ganz vorne dabei. Deine Belohnung:','You made it to the top. Your reward:')+'</p>'+lines,'🏆','reward');
   }
 }
 $id('rwClose').addEventListener('click',()=>{$id('rwOv').hidden=true;});

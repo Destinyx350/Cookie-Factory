@@ -72,9 +72,10 @@ function confetti(n){
     anim(c,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+(innerHeight+40)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:dur,delay:rand(0,400),easing:'cubic-bezier(.3,.6,.6,1)',fill:'backwards'},()=>{c.remove();confN--;});
   }
 }
+/* V73: wackelt nur den Keks-Bereich (.stage). .wrap enthält .store mit der festen Reiterleiste am Handy, die sonst mitspringt. */
 function shake(){
-  if(!fxOk()||S.opt.shake===false) return;
-  const w=document.querySelector('.wrap');
+  if(!fxOk()||S.opt.shake===false||(v73Ready&&!animOk())) return;
+  const w=els.stage;
   anim(w,[{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(6px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(3px,-1px)'},{transform:'translate(0,0)'}],{duration:420,easing:'ease-out'});
 }
 function burst(x,y,n){
@@ -1330,14 +1331,22 @@ document.addEventListener('keydown',e=>{if(!els.setOv.hidden&&e.key==='Escape'){
 /* Gebäude */
 const rows=[];
 B.forEach((b,i)=>{
-  const el=document.createElement('button');
-  el.type='button';el.className='row';el.dataset.i=i;el.style.setProperty('--d',(-i*0.37)+'s');
+  /* V73: Die Karte ist kein Knopf mehr, damit Kauf-Knopf (Preis) und Info-Knopf echte Knöpfe sein können; ein Tipp auf die Karte kauft weiterhin. */
+  const el=document.createElement('div');
+  el.className='row';el.dataset.i=i;el.style.setProperty('--d',(-i*0.37)+'s');
   el.innerHTML='<span class="ico">'+art('b'+i)+'</span>'
-    +'<span class="info"><span class="nm"><span class="nmt"></span><span class="own"></span></span><span class="sub fl"></span><span class="sub st"></span></span>'
-    +'<span class="price"><span class="pv"></span><span class="pq"></span></span>';
+    +'<span class="info"><span class="nm"><span class="nmt"></span><span class="own"></span></span>'
+    +'<span class="mainl"><span class="main"></span><button type="button" class="binf" aria-expanded="false" aria-controls="bdet'+i+'">i</button></span>'
+    +'<span class="bdet" id="bdet'+i+'"><span class="sub fl"></span><span class="sub st"></span></span></span>'
+    +'<button type="button" class="price" aria-describedby="bdet'+i+'"><span class="pv"></span><span class="pq"></span></button>';
   els.buildList.appendChild(el);
-  rows.push({el,nmt:el.querySelector('.nmt'),own:el.querySelector('.own'),fl:el.querySelector('.fl'),st:el.querySelector('.st'),pv:el.querySelector('.pv'),pq:el.querySelector('.pq')});
+  rows.push({el,info:el.querySelector('.info'),nmt:el.querySelector('.nmt'),own:el.querySelector('.own'),main:el.querySelector('.main'),inf:el.querySelector('.binf'),fl:el.querySelector('.fl'),st:el.querySelector('.st'),pb:el.querySelector('.price'),pv:el.querySelector('.pv'),pq:el.querySelector('.pq'),stSig:''});
 });
+/* V73: Details (je Stück, Anteil, Rückzahlung, Meilenstein) auf- und zuklappen, ohne zu kaufen */
+function bldInfo(r,open){
+  if(open) r.el.dataset.open='1';else delete r.el.dataset.open;
+  r.inf.setAttribute('aria-expanded',open?'true':'false');
+}
 /* Rückgängig */
 let undo=null;
 function undoBegin(){if(!undo||Date.now()-undo.t>5000) undo={s:S,asc:S.asc,b:S.b.slice(),bought:S.bought,up:Object.assign({},S.up),inf:Object.assign({},S.inf),spent:0,t:Date.now()};}
@@ -1362,13 +1371,14 @@ function buyRow(r,quiet){
   undoBegin();
   S.cookies-=cost;S.b[i]+=n;S.bought+=n;undoAdd(cost);recalc();render();snd('buy');
   buyFx(r,Math.floor((S.b[i]-n)/10)<Math.floor(S.b[i]/10));bump(r);anim(rows[i].own,[{transform:'scale(1)'},{transform:'scale(1.7)',color:'#f1b24a',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
-  const rc=r.getBoundingClientRect();crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  const rc=r.getBoundingClientRect();if(!(v73Ready&&animOk())) crumbs(rc.left+34,rc.top+rc.height/2,4);if(!quiet) floater(rc.right-70,rc.top+12,'+'+n+' '+tx(n>1?B[i].plural:B[i].name));
+  if(v73Ready) v73Bought(r,n);
   return true;
 }
 let holdT=null,holdI=null,holdUsed=false;
 function holdStop(){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;}
 els.buildList.addEventListener('pointerdown',e=>{
-  if(e.button!==0) return;
+  if(e.button!==0||e.target.closest('.binf,.bdet')) return;
   const r=e.target.closest('.row');if(!r||r.classList.contains('locked')) return;
   holdStop();holdUsed=false;
   holdT=setTimeout(()=>{holdUsed=true;buyRow(r,true);holdI=setInterval(()=>buyRow(r,true),110);},420);
@@ -1377,6 +1387,8 @@ els.buildList.addEventListener('pointerdown',e=>{
 window.addEventListener('blur',holdStop);
 els.buildList.addEventListener('contextmenu',e=>{if(e.target.closest('.row')) e.preventDefault();});
 els.buildList.addEventListener('click',e=>{
+  const ib=e.target.closest('.binf,.bdet');   /* Info-Knopf schaltet um, ein Tipp in die offenen Details schließt sie: beides kauft nichts */
+  if(ib){const rr=rows[+ib.closest('.row').dataset.i];if(rr) bldInfo(rr,ib.classList.contains('binf')&&!rr.el.dataset.open);return;}
   const r=e.target.closest('.row');if(!r||r.classList.contains('locked')) return;
   if(holdUsed){holdUsed=false;return;}
   buyRow(r,false);
@@ -1400,25 +1412,32 @@ function updBuild(){
     r.el.classList.toggle('locked',locked);
     r.el.classList.toggle('owned',!locked&&S.b[i]>0);
     if(locked){
-      r.nmt.textContent='???';r.own.textContent='';r.fl.textContent=tr('locked');r.st.textContent='';
-      r.pv.textContent=fmt(baseCost(i));r.pq.textContent='';r.el.classList.remove('can');
+      r.nmt.textContent='???';r.own.textContent='';r.fl.textContent='';r.st.textContent='';r.stSig='';r.main.textContent=tr('locked');
+      r.pv.textContent=fmt(baseCost(i));r.pb.classList.toggle('long',r.pv.textContent.length>12);r.pq.textContent='';r.el.classList.remove('can');r.pb.disabled=true;r.pb.removeAttribute('aria-label');
+      if(r.el.dataset.open) bldInfo(r,false);
       return;
     }
-    const n=amountN(i),cost=buyCost(i,n);
+    r.pb.disabled=false;
+    const n=amountN(i),cost=buyCost(i,n),was=r.el.classList.contains('can');
     r.el.classList.toggle('can',S.cookies>=cost);
+    if(!was&&S.cookies>=cost&&v73Ready) v73Afford(r.el);
     r.nmt.textContent=tx(b.name);
     r.own.textContent=S.b[i]>0?S.b[i]:'';
-    r.fl.textContent=tx(b.flavor);
-    let st=tr('each_ps',{x:fmtRate(C.per[i])});
-    if(S.b[i]>0&&C.kps>0) st+=tr('total_part',{x:fmtRate(C.per[i]*S.b[i]),p:Math.round(C.per[i]*S.b[i]/C.kps*100)});
+    {const fl=tx(b.flavor);if(r.fl.textContent!==fl) r.fl.textContent=fl;}
+    /* V73: eine Hauptzahl (was dieses Gebäude gerade bringt; ohne Besitz: was eins bringt), der Rest in den Details */
+    {const mt=S.b[i]>0?'+'+fmtRate(C.per[i]*S.b[i])+tt(' pro Sekunde',' per second'):'+'+fmtRate(C.per[i])+tt(' pro Sekunde je Stück',' per second each');if(r.main.textContent!==mt) r.main.textContent=mt;}
+    const st=[tr('each_ps',{x:fmtRate(C.per[i])})];
+    if(S.b[i]>0&&C.kps>0) st.push(tr('total_part',{x:fmtRate(C.per[i]*S.b[i]),p:Math.round(C.per[i]*S.b[i]/C.kps*100)}).replace(/^ · /,''));
     const mk=msCount(i);
-    if(mk&&!v59Ready) st+=' · '+tt('Meilenstein ','Milestone ')+mk+'/'+MS.length;
     r.el.classList.toggle('evo',!!(S.eg&&S.eg.evo[i]));r.el.classList.toggle('ms-b',mk>=1&&mk<3);r.el.classList.toggle('ms-s',mk>=3&&mk<6);r.el.classList.toggle('ms-g',mk>=6);
-    if(C.per[i]>0) st+=' · '+tt('Rückzahlung ','Payback ')+fmtWait(cost/(C.per[i]*n));
-    r.st.textContent=st;
-    if(v59Ready) bldMs(r,i);
-    r.pv.textContent=fmt(cost);
-    {const wt=S.cookies<cost&&C.kps>0?tt('in ','in ')+fmtWait((cost-S.cookies)/C.kps):'';const pt=[n>1?tr('for_n',{n}):'',wt].filter(Boolean).join(' · ');if(r.pq.textContent!==pt) r.pq.textContent=pt;}
+    if(C.per[i]>0) st.push(tt('Rückzahlung ','Payback ')+fmtWait(cost/(C.per[i]*n)));
+    const msT=v59Ready?bldMs(r,i):mk?tt('Meilenstein ','Milestone ')+mk+'/'+MS.length:'';
+    if(msT) st.push(msT);
+    {const sg=st.join('|');if(r.stSig!==sg){r.stSig=sg;const f=document.createDocumentFragment();st.forEach((t,k)=>{if(k){const d=document.createElement('span');d.className='sep';d.textContent=' · ';f.appendChild(d);}const e=document.createElement('span');e.textContent=t;f.appendChild(e);});r.st.replaceChildren(f);}}
+    {const pv=fmt(cost);if(r.pv.textContent!==pv){r.pv.textContent=pv;r.pb.classList.toggle('long',pv.length>12);}}
+    {const wt=S.cookies<cost&&C.kps>0?tt('in ','in ')+fmtWait((cost-S.cookies)/C.kps):'';const pt=[n>1?tr('for_n',{n}):'',wt].filter(Boolean).join(' · ');if(r.pq.textContent!==pt) r.pq.textContent=pt;
+     const al=tt('Kaufen: ','Buy: ')+tx(b.name)+(n>1?' ×'+n:'')+', '+r.pv.textContent+(wt?', '+wt:'');if(r.pb.getAttribute('aria-label')!==al) r.pb.setAttribute('aria-label',al);}
+    {const il=tt('Details zu ','Details for ')+tx(b.name);if(r.inf.getAttribute('aria-label')!==il) r.inf.setAttribute('aria-label',il);}
   });
 }
 
@@ -1454,6 +1473,7 @@ els.upList.addEventListener('click',e=>{
   const rc=r.getBoundingClientRect();
   if(fxOk()) upFx(r);
   undoBegin();S.cookies-=u.cost;S.up[u.id]=1;undoAdd(u.cost);recalc();render();snd('buy');
+  if(v73Ready) v73KpsBump();
   if(!fxOk()) burst(rc.left+34,rc.top+rc.height/2,10);flash(.12,500);
 });
 const UPCATS=[['all','Alle','All'],['build','Gebäude','Buildings'],['prod','Produktion','Production'],['click','Klick','Click'],['gold','Gold','Gold'],['world','Welt','World'],['hero','Held','Hero'],['fr','Filialen','Stores'],['work','Helfer','Helpers'],['special','Spezial','Special']];
@@ -1632,6 +1652,8 @@ function updQol(){
   setTxt(al,tt('Alle kaufen','Buy all')+' ('+upAfford+')');al.classList.toggle('dis',upAfford<1);
   document.querySelectorAll('.budlab').forEach(e=>setTxt(e,tt('Automatik gibt höchstens aus:','Automation spends at most:')));
   document.querySelectorAll('.bud button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bud===W.budget?'true':'false'));
+  {const t=document.getElementById('budTg'),l=tt('Automatik gibt höchstens ','Automation spends at most ')+W.budget+' %';
+   if(t.getAttribute('aria-label')!==l){t.setAttribute('aria-label',l);t.title=l;t.innerHTML='<span class="budi" aria-hidden="true">⚙\uFE0E</span><span class="budtl">'+tt('Automatik','Automation')+'</span><b>'+W.budget+' %</b>';}}
   updWork();
 }
 const wNeed=L=>Math.ceil(50*Math.pow(L,1.5));
@@ -1728,6 +1750,11 @@ document.getElementById('allUpBtn').addEventListener('click',e=>{
   if(!n){nope(e.currentTarget);return;}
   recalc();upSig='';render();flash(.14,500);snd('buy');
   toast(tt(n+' Upgrades gekauft.',n+' upgrades bought.'),true);
+});
+/* V73: Der Automatik-Regler im Bauen-Tab liegt hinter einem kleinen Knopf */
+document.getElementById('budTg').addEventListener('click',e=>{
+  const box=document.getElementById('budBox'),open=box.hidden;
+  box.hidden=!open;e.currentTarget.setAttribute('aria-expanded',open?'true':'false');
 });
 document.querySelectorAll('.bud').forEach(g=>g.addEventListener('click',e=>{
   const b=e.target.closest('[data-bud]');if(!b) return;

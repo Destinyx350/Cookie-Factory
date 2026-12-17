@@ -1,0 +1,52 @@
+/* ================= V73: Animationen (Kaufen, Reiter, Hüpfer, ruhigere Übergänge) ================= */
+/* Nur Tokens aus 09-v73-basis.css: --ease-out, --ease-pop, --d-fast, --d-mid.
+   Nie transform auf .wrap, .game oder .store (dort hängt am Handy die feste Reiterleiste); alles aus mit data-motion="off" (Hauptschalter in 03). */
+
+/* Laden und Reiterwechsel: .store bekommt gar keine Animation, die Reiterflächen blenden nur ein (keine Verschiebung, kein Zoom) */
+.game>.store{animation:none}
+:root[data-look] .pane:not([hidden]),:root[data-look] .pane.panein{animation:v73fade var(--d-mid) var(--ease-out) backwards}
+@keyframes v73fade{from{opacity:0}to{opacity:1}}
+/* Zeilen springen nur beim ersten Aufbau herein (danach .v73calm), nicht bei jedem Reiterwechsel noch einmal; neue Zeilen kommen weich dazu */
+#buildList.v73calm>.row,#upList.v73calm>.row{animation:none}
+#buildList>.row.rowin{animation:v73rise var(--d-mid) var(--ease-out) backwards}
+@keyframes v73rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Glanz-Hüpfer (popShine): kurz größer, ein Ring in der Akzentfarbe läuft nach außen; Zeilen und Erfolge mit Lichtstreifen */
+.pop,#upList>.row.pop,#achGrid>.ach.pop{animation:v73pop 420ms var(--ease-pop)}
+:root[data-look] .toast.pop:not(.tout){animation:v73pop 420ms var(--ease-pop)}
+@keyframes v73pop{
+  0%{transform:scale(.94);outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:0}
+  45%{transform:scale(1.035)}
+  100%{transform:none;outline:2px solid transparent;outline-offset:9px}}
+.row.pop::before,.ach.pop::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,244,214,.42) 50%,transparent 65%) no-repeat;background-size:250% 100%;
+  animation:v73shine 640ms var(--ease-out) 80ms backwards}
+:root[data-look="light"] .row.pop::before,:root[data-look="light"] .ach.pop::before{background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%)}
+@keyframes v73shine{from{background-position:120% 0}to{background-position:-20% 0}}
+/* Preis wird bezahlbar: kleiner, schneller Hüpfer am Preis-Knopf */
+#buildList .row .price.pop{animation:v73popS 240ms var(--ease-pop)}
+@keyframes v73popS{0%{transform:scale(.92);box-shadow:0 0 0 0 color-mix(in srgb,var(--good,#4caf7a) 55%,transparent)}50%{transform:scale(1.06)}100%{transform:none;box-shadow:0 0 0 8px transparent}}
+/* „pro Sekunde“ nach einem Kauf */
+.stage .kps.pop{animation:v73popK var(--d-mid) var(--ease-pop)}
+@keyframes v73popK{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:none}}
+
+/* Großer Zähler: Puls bei einem großen Sprung (countPulse) */
+.count.v73pulse{animation:v73pulse 520ms var(--ease-out)}
+@keyframes v73pulse{0%{transform:none}30%{transform:scale(1.09);text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}100%{transform:none}}
+
+/* Fliegende Kekse: kleine Kekse aus Verläufen (kein Bild), fest über allem außer den Fenstern */
+.fly{position:fixed;left:0;top:0;z-index:62;width:16px;height:16px;margin:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle at 32% 36%,#4a2a14 0 1.6px,transparent 2.1px),radial-gradient(circle at 66% 58%,#4a2a14 0 1.8px,transparent 2.3px),radial-gradient(circle at 58% 26%,#4a2a14 0 1.2px,transparent 1.7px),radial-gradient(circle at 36% 70%,#4a2a14 0 1.2px,transparent 1.7px),radial-gradient(circle at 38% 34%,#f6cd88,#cf8f43 70%,#b0712f);
+  box-shadow:0 2px 5px rgba(40,20,0,.35);transform:translate(-50%,-50%)}
+
+/* Reiter-Strich: gleitet unter den offenen Reiter (left/width), nur der Strich bewegt sich */
+:root[data-look] .store .tabbar>.tabs[role="tablist"]{position:relative}
+#tabInk{position:absolute;z-index:2;left:0;top:0;width:0;height:3px;border-radius:3px;background:var(--accent);pointer-events:none;
+  transition:left var(--d-mid) var(--ease-out),width var(--d-mid) var(--ease-out),opacity var(--d-fast) linear}
+:root[data-look="light"] #tabInk{background:var(--v73-plum)}
+#tabInk.v73i0{transition:none}
+/* kleiner Hüpfer am Symbol des gewählten Reiters */
+:root[data-look] .tab[aria-selected="true"] .tico.v73tick{animation:v73tick var(--d-mid) var(--ease-pop)}
+@keyframes v73tick{0%{transform:scale(.88)}55%{transform:scale(1.12)}100%{transform:none}}
+
+[data-motion="off"] #tabInk{transition:none}

@@ -8,6 +8,11 @@ src/css/05-quality-pass-v34-v37.css
 src/css/06-devices-v39.css
 src/css/07-online-v40-v45.css
 src/css/08-clean-v47-v48.css
+src/css/09-v73-basis.css
+src/css/10-v73-kopf.css
+src/css/11-v73-karten.css
+src/css/12-v73-fenster.css
+src/css/13-v73-animationen.css
 src/page/02-body.html
 src/js/01-start.js
 src/js/02-sprache.js
@@ -85,6 +90,8 @@ src/js/43y-v69-speicher-schutz.js
 admin src/js/43z-admin-spielzeit.js
 admin src/js/43za-admin-neuigkeiten.js
 src/js/43zb-v70-kundenbewertungen.js
+src/js/43zc-v73-kopf.js
+src/js/43zd-v73-animationen.js
 admin src/js/44-v40-admin-bestenliste-verwalten.js
 src/js/45-v40-shop-navigation-welt-uebergaenge.js
 src/js/46-v39-geraet-layout.js
