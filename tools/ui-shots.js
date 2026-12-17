@@ -3,7 +3,7 @@
 //
 //   node tools/ui-shots.js [--out dir] [--tag name]
 //
-// Views: stage (cookie and counter), the tabs build/up/ach/world/shop, settings and the reward window.
+// Views: stage (cookie and counter), the tabs build/up/ach/world/shop, settings, the reward window and the same window as a notice.
 // Writes <tag>-<device>-<look>-<view>.png (default tag "now") to dist/ui-shots/. Run node tools/build.js first.
 // Needs the test tools (cd tests && npm install). Plays offline with a prepared mid-game save.
 const fs = require('fs'), path = require('path');
@@ -57,12 +57,21 @@ const save = look => ({
     // the reward window, filled like a leaderboard prize
     await p.evaluate(() => {
       const $ = id => document.getElementById(id);
-      $('rwBurst').textContent = '🏆'; $('rwT').textContent = 'Weekly prize!';
-      const b = $('rwBody') || $('rwT').nextElementSibling; if (b) b.textContent = '+25 gems · +30 minutes of cookies';
+      $('rwOv').dataset.kind = 'reward'; $('rwBurst').textContent = '🏆'; $('rwT').textContent = 'Leaderboard prize!';
+      $('rwBody').innerHTML = '<p>You made it to the top. Your reward:</p><div class="rwline"><span class="rwmed m1">🥇</span><span><b>#1 · Week 50</b><small>+25 gems · +30 minutes of cookies</small></span></div>';
       $('rwClose').textContent = 'Great!';
       $('rwOv').hidden = false;
     });
-    await p.waitForTimeout(600); await shot('reward');
+    await p.waitForTimeout(800); await shot('reward'); await closeAll(); await p.waitForTimeout(300);
+    // the same window as a calm notice (a warning), with the neutral button
+    await p.evaluate(() => {
+      const $ = id => document.getElementById(id);
+      $('rwOv').dataset.kind = 'note'; $('rwBurst').textContent = '⚠️'; $('rwT').textContent = 'Warning';
+      $('rwBody').innerHTML = '<p><b>Be nice in chat</b></p><p class="small">Strike 1 of 4. This is only a warning.</p><p class="small">Strikes count for 180 days.</p>';
+      $('rwClose').textContent = 'OK';
+      $('rwOv').hidden = false;
+    });
+    await p.waitForTimeout(600); await shot('notice');
     await ctx.close();
   }
   await browser.close(); srv.close();

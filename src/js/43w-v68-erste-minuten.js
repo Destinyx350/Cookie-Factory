@@ -93,7 +93,7 @@ function retOpen(){
   if(typeof kfTrackStep==='function') kfTrackStep('chest'+R.n);
   lbShowMsg(tt('Truhe geöffnet!','Chest opened!'),
     '<p><b>+'+fmt(ck)+' '+tt('Kekse','cookies')+' · +'+g.gem+' '+tt('Edelsteine','gems')+(g.egg?' · '+tt('+1 Ei','+1 egg'):'')+(g.star?' · '+tt('+1 Sternenkrümel','+1 star crumb'):'')+'</b></p>'
-    +'<p class="small">'+(R.n<3?tt('Die nächste Truhe öffnet sich morgen.','The next chest opens tomorrow.'):tt('Das war die letzte Willkommens-Truhe. Deine täglichen Login-Belohnungen gehen im Tab Ziele weiter.','That was the last welcome chest. Your daily login rewards keep going in the Goals tab.'))+'</p>','🎁');
+    +'<p class="small">'+(R.n<3?tt('Die nächste Truhe öffnet sich morgen.','The next chest opens tomorrow.'):tt('Das war die letzte Willkommens-Truhe. Deine täglichen Login-Belohnungen gehen im Tab Ziele weiter.','That was the last welcome chest. Your daily login rewards keep going in the Goals tab.'))+'</p>','🎁','reward');
   retChip();return true;
 }
 const retBtn=document.createElement('button');

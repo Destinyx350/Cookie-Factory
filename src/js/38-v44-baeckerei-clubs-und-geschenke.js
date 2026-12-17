@@ -65,7 +65,7 @@ async function socialClaim(){
   const mu=r.muted?Date.parse(r.muted)||0:0;if(mu!==clubMuted){clubMuted=mu;clubRender();}
   if(v48Ready&&(r.friend_requests|0)!==frReq){frReq=r.friend_requests|0;frData=null;clubRender();}
   if(!gifts.length&&!rw.length&&!mail.length) return;
-  let lines='';
+  let lines='',mrw=false;
   gifts.forEach(g=>{
     const n=Math.max(0,Math.min(50,g.amount|0));
     if(g.kind==='stars'){S.w.star.n+=n;S.w.star.all=Math.max(S.w.star.all||0,S.w.star.n);}else S.w.mat.gem+=n;
@@ -78,14 +78,15 @@ async function socialClaim(){
   });
   mail.forEach(m=>{
     const g=Math.max(0,m.gems|0),st=Math.max(0,m.stars|0),mn=Math.max(0,m.minutes|0);
+    if(g||st||mn) mrw=true;
     if(g) S.w.mat.gem+=g;if(st){S.w.star.n+=st;S.w.star.all=Math.max(S.w.star.all||0,S.w.star.n);}if(mn) addCk(Math.max(10000*mn/60,C.kps0*60*mn));
     const rew=[g?g+' '+tt('Edelsteine','gems'):'',st?st+' '+tt('Sternenkrümel','star crumbs'):'',mn?(mn>=60&&mn%60===0?mn/60+tt(' Std',' h'):mn+' min')+tt(' Kekse',' of cookies'):''].filter(Boolean).join(' + ');
     lines+='<div class="rwline"><span class="rwmed">✉️</span><span><b>'+escName(String(m.title||''))+'</b>'+(m.body?'<small>'+escName(String(m.body))+'</small>':'')+(rew?'<small>🎁 '+rew+'</small>':'')+'</span></div>';
   });
   lootSig='';recalc();save();snd('claim');
   setTimeout(()=>accUpload(false),16000);
-  if(mail.length&&!rw.length&&!gifts.length){lbShowMsg(tt('Nachricht vom Admin','Message from the admin'),lines,'✉️');clubRender();return;}
-  lbShowMsg(rw.length?tt('Club-Preis!','Club prize!'):tt('Du hast Post!','You’ve got mail!'),'<p>'+(rw.length?tt('Dein Club war diese Woche ganz vorne. Deine Belohnung:','Your club made the top 3 last week. Your reward:'):tt('Jemand hat dir etwas geschenkt:','Someone sent you a gift:'))+'</p>'+lines,rw.length?'🏆':'🎁');
+  if(mail.length&&!rw.length&&!gifts.length){lbShowMsg(tt('Nachricht vom Admin','Message from the admin'),lines,'✉️',mrw?'reward':'');clubRender();return;}
+  lbShowMsg(rw.length?tt('Club-Preis!','Club prize!'):tt('Du hast Post!','You’ve got mail!'),'<p>'+(rw.length?tt('Dein Club war diese Woche ganz vorne. Deine Belohnung:','Your club made the top 3 last week. Your reward:'):tt('Jemand hat dir etwas geschenkt:','Someone sent you a gift:'))+'</p>'+lines,rw.length?'🏆':'🎁','reward');
   clubRender();
 }
 function clubBarHtml(){

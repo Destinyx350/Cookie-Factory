@@ -1169,6 +1169,88 @@ module.exports = async function browserTests(url) {
       check(dc <= 52, 'v73: the build controls fit in one row on desktop', dc);
       await dctx2.close();
     }
+    // dialogs and rewards (v73 task 7): windows pop in, a real reward glows with confetti above the dim backdrop, notices stay calm, settings and goals panels
+    {
+      const dlgCtx = async (opts, ret, chests) => {
+        const ctx = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, opts));
+        await ctx.route(LB + '/**', handle); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+        await ctx.route(/rpc\/kf_now/, r => r.fulfill({ contentType: 'application/json', body: String(Date.now()) }));
+        await ctx.addInitScript(([s, ch]) => { try { localStorage.setItem('keksfabrik-save-v1', JSON.stringify(Object.assign(s, { t: Date.now() }))); localStorage.setItem('keksfabrik-chests', ch); localStorage.setItem('keksfabrik-acchint', JSON.stringify({ n: 3, t: Date.now() })); } catch (e) {} },
+          [Object.assign({}, uiSave, { opt: Object.assign({}, uiSave.opt, { vib: false }), ret }), chests]);
+        const p = await ctx.newPage(); p.on('pageerror', e => errors.push('v73 dialogs: ' + e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push('v73 dialogs: ' + m.text()); });
+        await p.goto(url); await p.waitForTimeout(900);
+        await p.addStyleTag({ content: '#introOv,#awayOv,#tutBox,#accHint{display:none!important}' });
+        await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await p.waitForTimeout(400);
+        return { ctx, p };
+      };
+      const rwState = p => p.evaluate(() => {
+        const ov = document.getElementById('rwOv'), conf = [...document.querySelectorAll('.conf')];
+        return { open: !ov.hidden, kind: ov.dataset.kind || '', title: document.getElementById('rwT').textContent, btn: document.getElementById('rwClose').textContent.trim(),
+          anim: getComputedStyle(ov.querySelector('.dlg')).animationName, conf: conf.length, confZ: conf.length ? +getComputedStyle(conf[0]).zIndex : 0, ovZ: +getComputedStyle(ov).zIndex,
+          glow: getComputedStyle(document.getElementById('rwBurst'), '::before').content };
+      });
+      // a notice (the "come back tomorrow" card): pops in calmly, neutral button, no confetti
+      const { ctx: nctx, p: np } = await dlgCtx({ viewport: { width: 1280, height: 820 } }, { n: 0, a: '9999-12-31', s: '' }, '0');
+      await waitTrue(np, () => !document.querySelector('.conf'), 6000);
+      await np.click('#retChip'); await np.waitForTimeout(80);
+      let rs = await rwState(np);
+      check(rs.open && /Come back tomorrow/.test(rs.title) && /pop/.test(rs.anim) && rs.kind !== 'reward', 'v73: the reward window opens with a pop', rs);
+      check(rs.btn === 'OK' && rs.conf === 0 && rs.glow === 'none', 'v73: a notice in the reward window is calm (OK button, no glow, no confetti)', rs);
+      await np.click('#rwClose'); await np.waitForTimeout(250);
+      await np.emulateMedia({ reducedMotion: 'reduce' });
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      check(rs.open && rs.anim === 'none', 'v73: with reduced motion the window opens without the pop', rs);
+      await np.click('#rwClose'); await np.waitForTimeout(250); await np.emulateMedia({ reducedMotion: 'no-preference' });
+      await settings(np, 'disp'); await np.click('#motSeg [data-v=off]'); await np.click('#setClose'); await np.waitForTimeout(250);
+      await np.click('#retChip'); await np.waitForTimeout(80); rs = await rwState(np);
+      await np.click('#rwClose'); await np.waitForTimeout(80);
+      check(rs.open && rs.anim === 'none' && await np.evaluate(() => document.getElementById('rwOv').hidden), 'v73: with animations off the window opens without the pop and still closes', rs);
+      await nctx.close();
+      // a real reward (the welcome chest opens): glow behind the icon, confetti drawn above the dim backdrop, a happy button
+      const { ctx: rctx, p: rp } = await dlgCtx({ viewport: { width: 1280, height: 820 } }, { n: 0, a: '2000-01-01', s: '' }, '0');
+      const ready = await waitTrue(rp, () => document.getElementById('retChip').classList.contains('ready'), 12000);
+      await rp.evaluate(() => document.querySelectorAll('.overlay').forEach(o => { o.hidden = true; })); await rp.waitForTimeout(250);
+      await waitTrue(rp, () => !document.querySelector('.conf'), 6000);
+      await rp.click('#retChip'); await rp.waitForTimeout(100);
+      rs = await rwState(rp);
+      check(ready && rs.open && /Chest opened/.test(rs.title) && rs.kind === 'reward' && /pop/.test(rs.anim) && rs.glow !== 'none' && rs.btn === 'Great!', 'v73: a reward opens with a pop, a glow behind the icon and a happy button', rs);
+      check(rs.conf > 0 && rs.confZ > rs.ovZ, 'v73: opening a reward throws confetti above the dim backdrop', rs);
+      await rctx.close();
+      // phone: settings switches, the device switch fits, the header stays on top; goals without a stray frame or cut labels
+      const { ctx: sctx2, p: sp2 } = await dlgCtx(PHONE, { n: 3, a: '', s: '' }, '3');
+      await settings(sp2, 'disp'); await sp2.waitForTimeout(400);
+      const st = await sp2.evaluate(() => {
+        const dr = document.querySelector('#setOv .dlg').getBoundingClientRect(), ds = document.getElementById('devSeg'), r = ds.getBoundingClientRect();
+        const cut = [...ds.querySelectorAll('button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent);
+        const segs = [...document.querySelectorAll('#setOv .seg')].filter(s => s.getClientRects().length && (s.getBoundingClientRect().right > dr.right - 1 || s.scrollWidth > s.clientWidth + 1)).map(s => s.id || s.className);
+        const cb = document.getElementById('compactChk'), cr = cb.getBoundingClientRect();
+        return { dev: [r.left, r.right], dlg: [dr.left, dr.right], over: ds.scrollWidth - ds.clientWidth, cut, segs, app: getComputedStyle(cb).appearance, w: cr.width, h: cr.height };
+      });
+      check(st.dev[1] <= st.dlg[1] - 8 && st.over <= 1 && !st.cut.length && !st.segs.length, 'v73: the settings device switch fits on a phone held upright (no overflow)', st);
+      check(st.app === 'none' && st.w >= 36 && st.h >= 20, 'v73: settings checkboxes look like game switches', st);
+      const sw0 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      await sp2.click('#compactChk'); const sw1 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      await sp2.click('#compactChk'); const sw2 = await sp2.evaluate(() => document.getElementById('compactChk').checked);
+      check(sw1 === !sw0 && sw2 === sw0, 'v73: the switches still toggle the real checkboxes', { sw0, sw1, sw2 });
+      const sticky = await sp2.evaluate(async () => { const d = document.querySelector('#setOv .dlg'); d.scrollTop = 700; await new Promise(r => setTimeout(r, 100)); const dt = d.getBoundingClientRect().top; return { top: d.scrollTop, dt, q: document.getElementById('setQ').getBoundingClientRect().top - dt, s: document.getElementById('setSeg').getBoundingClientRect().bottom - dt }; });
+      check(sticky.top > 100 && sticky.q >= -1 && sticky.s <= 200, 'v73: the settings title, search and sections stay on top while scrolling', sticky);
+      await sp2.click('#setClose'); await sp2.waitForTimeout(250);
+      const goalsM = () => sp2.evaluate(() => {
+        document.querySelector('.tab[data-tab="ach"]').click();
+        const s = document.getElementById('gSeg'), cs = getComputedStyle(s);
+        const cut = [...s.querySelectorAll('.gl')].filter(l => l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > l.closest('button').getBoundingClientRect().right + 1).map(l => l.textContent);
+        return { b: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth], cut, days: [...document.querySelectorAll('.lday')].map(d => Math.round(d.getBoundingClientRect().width)) };
+      });
+      await goalsM(); await sp2.waitForTimeout(400);
+      let gm = await goalsM();
+      check(gm.b.every(x => x === '0px'), 'v73: the goals tiles (#gSeg) have no stray frame', gm);
+      check(!gm.cut.length, 'v73: goals hub labels are not cut off on a phone', gm);
+      await sp2.setViewportSize({ width: 820, height: 1180 }); await sp2.waitForTimeout(500);
+      gm = await goalsM();
+      check(!gm.cut.length && gm.days.length === 7 && Math.min(...gm.days) >= 72, 'v73: goals labels and login-streak days have room on a tablet', gm);
+      await sctx2.close();
+    }
     // end of the building card checks
   }
 
