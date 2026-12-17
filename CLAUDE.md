@@ -319,6 +319,12 @@ All player-facing text exists in German and English. Use `tt('Deutsch','English'
 - Player file `43zd-v73-animationen.js` (`v73Ready`; hooks in `12-…` and `31-…` check it): `animOk()` (false with `data-motion="off"`, or when the system asks for reduced motion and the player didn't pick "On"), `flyCookies(from, to, n)` (at most `FLY_MAX` = 12 on screen, fixed elements in `<body>`), `popShine(el)`, `countPulse()`, reward reveal. `lbShowMsg(title, html, icon, kind)`: kind `'reward'` gets glow, confetti and count-up; anything else is a calm notice with "OK".
 - **Motion:** the default is "Like system" (`S.opt.motion = 'sys'`; old saves with the previous default "On" follow the system too, `motv` marks an explicit choice). An explicit "On" overrides the system setting, so v73 reduced-motion rules are scoped with `:root:not([data-motion="on"])`; `data-motion="off"` turns everything off. Screen shake moves `.stage`, never `.wrap`.
 
+## CrazyGames launch (version 74)
+
+- Plan, verified terms and store texts: `reports/2026-12-17-launch-cookie-factory.md`; metrics log: `metrics/cookie-factory.md` (append a dated entry per check).
+- The CrazyGames build (`tools/portal.js --sdk crazygames`, `43g-…`) calls SDK v3 `gameplayStart`/`gameplayStop` (`cgTick()`, every second and on visibility change: playing = page visible, start screen closed, no `.overlay` open, no ad running), sets `data-cg="1"` on `<html>` (CSS `14-v74-portale.css` hides `#shareBtn`, `#shareSetBtn` and the profile share button: no links away from CrazyGames), and hides the ad button for the session after the first failed ad (ads are off in Basic Launch).
+- `node tools/portal-art.js [--video]` renders the three portal covers from the game's own SVG art (Fredoka/Figtree from `tests/node_modules/@fontsource`) and cuts 18 s preview videos (1920×1080 from `docs/trailer.mp4`, 1080×1620 from `dist/trailer/trailer-phone.mp4`, which `node tools/trailer.js --phone` records) into `dist/portal-art/`; the committed copies live in `docs/portal-art/`. CrazyGames wants 15–20 s videos without an opening title card.
+
 ## Shipping changes
 
 - The owner asked Claude to **merge its own pull requests into `main`** without waiting for them, once all tests pass (including the GitHub `Tests` check). After merging, check the GitHub Pages deploy finished and that the live site serves the new `NEWS_VER`.

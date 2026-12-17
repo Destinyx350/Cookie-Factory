@@ -4,6 +4,7 @@
    Code von index.html), und in admin.html erscheinen sie unter der passenden Version mit dem Etikett „Admin“.
    Neue Admin-Änderungen: hier unter der Versionsnummer eintragen, [Deutsch, Englisch]. */
 const NEWS_ADM={
+  74:[['Neues Werkzeug tools/portal-art.js: Titelbilder (quer, hoch, quadratisch) und Vorschau-Videos (16:9 und 2:3, 18 s) für Spieleportale, gespeichert in docs/portal-art/. Startplan für CrazyGames: reports/2026-12-17-launch-cookie-factory.md.','New tool tools/portal-art.js: cover images (landscape, portrait, square) and preview videos (16:9 and 2:3, 18 s) for game portals, saved in docs/portal-art/. CrazyGames launch plan: reports/2026-12-17-launch-cookie-factory.md.']],
   73:[['Neues Werkzeug tools/ui-shots.js: macht dieselben Bildschirmfotos auf Computer, Tablet und Handy (hochkant und quer), im dunklen und hellen Look, zum Vergleichen vor und nach Änderungen (--tag name).','New tool tools/ui-shots.js: takes the same screenshots on computer, tablet and phone (upright and sideways) in the dark and light look, to compare before and after changes (--tag name).']],
   72:[['Neue Admin-Freischaltung: Gemerkt wird nicht mehr der öffentliche Hash, sondern ein Schlüssel aus deinem Passwort. Gib das Panel-Passwort einmal neu ein.','New admin unlock: the browser now keeps a key made from your password instead of the public hash. Enter the panel password once more.'],
       ['admin.html lässt sich nicht mehr in einem fremden Rahmen öffnen.','admin.html can no longer be opened inside someone else’s frame.'],

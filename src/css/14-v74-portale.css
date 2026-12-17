@@ -1,0 +1,3 @@
+/* ================= V74: Portal-Versionen ================= */
+/* CrazyGames: keine Links auf andere Seiten (eigene Website, Einladungslinks) – Teilen ausblenden */
+:root[data-cg="1"] #shareBtn,:root[data-cg="1"] #shareSetBtn,:root[data-cg="1"] #profOv [data-pe="share"]{display:none!important}

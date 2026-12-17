@@ -117,23 +117,15 @@ Keksfabrik ist ein kostenloses Idle-Spiel, das direkt im Browser läuft, am Comp
 
 ## 📝 What's new · Neuigkeiten
 
-### Version 73
-- **A fresh look:** matching buttons, chips and cards everywhere, and the light look has purple again with more contrast.
-- **Clearer building cards:** one main number (+X per second) and the price as a real buy button. Payback and milestones show when you point at a card or tap ⓘ.
-- The tab bar always fits (or scrolls with a hint) and has a sliding underline. On phones a small counter at the top keeps your cookies in view while you scroll.
-- **Livelier animations:** cookies fly to the building when you buy, rewards appear with a shine, confetti and counting numbers, and windows open smoothly. Notices are calm with an "OK" button, and Settings have real switches.
-- Motion now follows your device's "reduce motion" setting by default; "On" in Settings turns animations on anyway.
-- Fixed: the phone tab bar jumped when the screen shook, and an upgrade showed "+0,5 %" in English.
+### Version 74
+- **Getting ready for CrazyGames:** the CrazyGames version tells the site when you're playing and when a window pauses the game, has no links to other sites, and hides the optional ad button when no ads are available.
+- New cover images and preview videos for game portals (in `docs/portal-art/`).
 
 <details>
 <summary>Deutsch</summary>
 
-- **Neuer Look:** einheitliche Knöpfe, Chips und Karten überall, und der helle Look hat wieder Lila und mehr Kontrast.
-- **Klarere Gebäude-Karten:** eine Hauptzahl (+X pro Sekunde) und der Preis als echter Kauf-Knopf. Rückzahlung und Meilensteine siehst du beim Zeigen mit der Maus oder über ⓘ.
-- Die Tab-Leiste passt immer (oder scrollt mit Hinweis) und hat eine gleitende Markierung. Am Handy zeigt ein kleiner Zähler oben deine Kekse, während du scrollst.
-- **Lebendigere Animationen:** Kekse fliegen beim Kaufen zum Gebäude, Belohnungen erscheinen mit Glanz, Konfetti und hochzählenden Zahlen, Fenster öffnen sich sanft. Hinweise sind ruhig mit „OK“, und die Einstellungen haben echte Schalter.
-- Bewegung folgt jetzt standardmäßig der Einstellung „Bewegung reduzieren“ deines Geräts; „An“ in den Einstellungen schaltet die Animationen trotzdem ein.
-- Behoben: Die Tab-Leiste am Handy sprang beim Wackeln mit, und ein Upgrade zeigte auf Englisch „+0,5 %“.
+- **Bereit für CrazyGames:** Die CrazyGames-Version meldet der Seite, wann gespielt wird und wann ein Fenster das Spiel pausiert, hat keine Links auf andere Seiten und blendet den freiwilligen Werbe-Knopf aus, wenn es keine Werbung gibt.
+- Neue Titelbilder und Vorschau-Videos für Spieleportale (in `docs/portal-art/`).
 
 </details>
 

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-on9khS79b4RrEdOVVKfWiYlzVAuHG+o7RaSrj8+0Lks='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kbiw3oFmkd5e0FQzX1xHxc77FVSL7IDuArL0HhIelP0=' 'sha256-XU6TUvsl5E+IGEYckVmVcgQXi42ogwqJXYNBX+vs/t8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://nmmlemtljjvfurlrvuvm.supabase.co wss://nmmlemtljjvfurlrvuvm.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Keksfabrik / Cookie Factory: Backe, baue und erobere das Keks-Universum! Kostenloses Idle-Spiel im Browser.">
 <meta name="theme-color" content="#1a1036">
 <meta property="og:type" content="website">
@@ -2497,6 +2497,10 @@ body.compact #buildList .row{grid-template-columns:38px minmax(0,1fr) fit-conten
 
 [data-motion="off"] #tabInk{transition:none}
 
+/* ================= V74: Portal-Versionen ================= */
+/* CrazyGames: keine Links auf andere Seiten (eigene Website, Einladungslinks) – Teilen ausblenden */
+:root[data-cg="1"] #shareBtn,:root[data-cg="1"] #shareSetBtn,:root[data-cg="1"] #profOv [data-pe="share"]{display:none!important}
+
 </style>
 
 <div class="wrap">
@@ -3731,8 +3735,11 @@ const SKINS=[
   {id:'custom',need:0,custom:1,name:['Eigenes Design','My design']},
   {id:'void',need:1e24,name:['Leere','Void'],c:['#4a4a58','#1c1c24','#08080c'],stroke:'#000000',chip:'#c8a2ff',chipS:'#7a52c4',hi:'#ffffff',speck:'#5a5a72'}
 ];
-const NEWS_VER=73;
+const NEWS_VER=74;
 const NEWS=[
+  {v:74,sum:['Bald auch auf CrazyGames','Coming to CrazyGames'],items:[
+    ['new','Die Keksfabrik kommt bald auf CrazyGames – mit neuen Titelbildern und Vorschau-Videos.','Cookie Factory is coming to CrazyGames soon – with new cover images and preview videos.'],
+    ['change','In der CrazyGames-Version verschwindet der freiwillige Werbe-Knopf, wenn es gerade keine Werbung gibt.','In the CrazyGames version the optional ad button disappears when no ads are available.']]},
   {v:73,sum:['Neuer Look und lebendigere Animationen','A fresh look and livelier animations'],items:[
     ['new','Aufgeräumter Look überall: einheitliche Knöpfe, Chips und Karten, und der helle Look hat wieder Lila und mehr Kontrast.','A tidier look everywhere: matching buttons, chips and cards, and the light look has purple again and more contrast.'],
     ['new','Gebäude-Karten zeigen eine Hauptzahl (+X pro Sekunde), der Preis ist ein echter Kauf-Knopf. Details wie Rückzahlung und Meilenstein siehst du beim Zeigen mit der Maus oder über ⓘ.','Building cards show one main number (+X per second), and the price is a real buy button. Details like payback and milestone show when you point at a card or tap ⓘ.'],
@@ -11237,7 +11244,10 @@ function adRender(){
   if(b.textContent!==t) b.textContent=t;
   b.title=tt('Freiwillig: Sieh dir eine kurze Werbung an und bekomm '+AD_MIN+' Minuten Produktion.','Optional: watch a short ad and get '+AD_MIN+' minutes of production.');
 }
-function adDone(ok){adBusy=false;adSound(false);if(ok) adReward();else{toast(tt('Gerade gibt es keine Werbung. Versuch es später nochmal.','No ad available right now. Try again later.'));adRender();}}
+function adDone(ok){adBusy=false;adSound(false);if(ok) adReward();else{
+  /* V74: Im Basic Launch von CrazyGames ist Werbung aus – nach dem ersten Fehlschlag den Knopf für diese Sitzung ausblenden */
+  if(AD_SDK==='crazygames') adReady=false;
+  toast(tt('Gerade gibt es keine Werbung. Versuch es später nochmal.','No ad available right now. Try again later.'));adRender();}}
 function adShow(){
   if(adBusy||!adReady||Date.now()<adNext) return;
   adBusy=true;adRender();
@@ -11264,9 +11274,21 @@ async function adInit(){
     if(!(window.CrazyGames&&window.CrazyGames.SDK)) return;
     try{await window.CrazyGames.SDK.init();}catch(x){}
     try{window.CrazyGames.SDK.game.loadingStop();}catch(x){}
-    adReady=true;adRender();
+    adReady=true;adRender();cgReady=true;cgTick();
   }else if(AD_SDK==='gamedistribution'&&window.__kfGdReady){window.__kfGdEvent({name:'SDK_READY'});}
 }
+/* ---------- V74: CrazyGames – „Spiel läuft“ melden, keine Links auf andere Seiten ----------
+   CrazyGames möchte gameplayStart, sobald wirklich gespielt wird, und gameplayStop bei jeder Pause
+   (Startbildschirm, ein offenes Fenster, Tab im Hintergrund). Teilen-Knöpfe führen auf die eigene Website
+   und werden in dieser Version ausgeblendet (data-cg auf <html>, CSS in 14-v74-portale.css). */
+let cgReady=false,cgOn=null;
+function cgTick(){
+  if(!cgReady) return;
+  const on=!document.hidden&&startOv.hidden&&!adBusy&&!document.querySelector('.overlay:not([hidden])');
+  if(on===cgOn) return;cgOn=on;
+  try{const g=window.CrazyGames.SDK.game;if(on) g.gameplayStart();else g.gameplayStop();}catch(x){}
+}
+if(AD_SDK==='crazygames'){document.documentElement.dataset.cg='1';setInterval(cgTick,1000);document.addEventListener('visibilitychange',cgTick);}
 if(AD_SDK){adInit();setInterval(adRender,15000);}
 
 /* ======================= V54: Club-Stufen, Feedback, Datenschutz ======================= */
@@ -13319,6 +13341,7 @@ admPtLoad();
    Code von index.html), und in admin.html erscheinen sie unter der passenden Version mit dem Etikett „Admin“.
    Neue Admin-Änderungen: hier unter der Versionsnummer eintragen, [Deutsch, Englisch]. */
 const NEWS_ADM={
+  74:[['Neues Werkzeug tools/portal-art.js: Titelbilder (quer, hoch, quadratisch) und Vorschau-Videos (16:9 und 2:3, 18 s) für Spieleportale, gespeichert in docs/portal-art/. Startplan für CrazyGames: reports/2026-12-17-launch-cookie-factory.md.','New tool tools/portal-art.js: cover images (landscape, portrait, square) and preview videos (16:9 and 2:3, 18 s) for game portals, saved in docs/portal-art/. CrazyGames launch plan: reports/2026-12-17-launch-cookie-factory.md.']],
   73:[['Neues Werkzeug tools/ui-shots.js: macht dieselben Bildschirmfotos auf Computer, Tablet und Handy (hochkant und quer), im dunklen und hellen Look, zum Vergleichen vor und nach Änderungen (--tag name).','New tool tools/ui-shots.js: takes the same screenshots on computer, tablet and phone (upright and sideways) in the dark and light look, to compare before and after changes (--tag name).']],
   72:[['Neue Admin-Freischaltung: Gemerkt wird nicht mehr der öffentliche Hash, sondern ein Schlüssel aus deinem Passwort. Gib das Panel-Passwort einmal neu ein.','New admin unlock: the browser now keeps a key made from your password instead of the public hash. Enter the panel password once more.'],
       ['admin.html lässt sich nicht mehr in einem fremden Rahmen öffnen.','admin.html can no longer be opened inside someone else’s frame.'],

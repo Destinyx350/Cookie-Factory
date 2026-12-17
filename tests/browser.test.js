@@ -620,7 +620,7 @@ module.exports = async function browserTests(url) {
   require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools/portal.js'), '--sdk', 'crazygames']);
   const actx = await browser.newContext({ viewport: { width: 1280, height: 820 } });
   await actx.route(LB + '/**', handle); await actx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  await actx.route('https://sdk.crazygames.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.__adCalls=0;window.CrazyGames={SDK:{init:async()=>{},game:{loadingStop(){}},ad:{requestAd(t,cb){window.__adCalls++;cb.adStarted&&cb.adStarted();setTimeout(()=>cb.adFinished&&cb.adFinished(),300);}}}};' }));
+  await actx.route('https://sdk.crazygames.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.__adCalls=0;window.CrazyGames={SDK:{init:async()=>{},game:{loadingStop(){},gameplayStart(){(window.__gp=window.__gp||[]).push(\'start\')},gameplayStop(){(window.__gp=window.__gp||[]).push(\'stop\')}},ad:{requestAd(t,cb){window.__adCalls++;cb.adStarted&&cb.adStarted();setTimeout(()=>cb.adFinished&&cb.adFinished(),300);}}}};' }));
   const ap = await actx.newPage(); ap.on('pageerror', x => errors.push('ads: ' + x.message));
   await ap.goto(url + 'dist/portal-crazygames/'); await firstPlay(ap, 'Ad Bakery');
   await ap.addStyleTag({ content: '#introOv{display:none!important}' });
@@ -628,7 +628,26 @@ module.exports = async function browserTests(url) {
   check(await ap.isVisible('#adBtn'), 'the CrazyGames version shows the optional ad button');
   const before = await text(ap, '#count'); await ap.click('#adBtn'); await ap.waitForTimeout(1200);
   check(await ap.evaluate(() => window.__adCalls) === 1 && await ap.isDisabled('#adBtn') && (await text(ap, '#count')) !== before, 'watching an ad gives the reward, then waits');
+  // v74: CrazyGames wants gameplayStart/Stop, and no links to other sites
+  await waitTrue(ap, () => (window.__gp || []).slice(-1)[0] === 'start', 4000);
+  check(await ap.evaluate(() => (window.__gp || []).slice(-1)[0]) === 'start' && await ap.evaluate(() => document.documentElement.dataset.cg) === '1', 'v74: the CrazyGames version reports gameplay start', await ap.evaluate(() => window.__gp));
+  await settings(ap, 'game'); await ap.waitForTimeout(1300);
+  check(await ap.evaluate(() => (window.__gp || []).slice(-1)[0]) === 'stop', 'v74: opening a window reports gameplay stop', await ap.evaluate(() => window.__gp));
+  check(!(await ap.isVisible('#shareSetBtn')) && !(await ap.isVisible('#shareBtn')), 'v74: the CrazyGames version has no share links to the own website');
+  await ap.click('#setClose'); await ap.waitForTimeout(1300);
+  check(await ap.evaluate(() => (window.__gp || []).slice(-1)[0]) === 'start', 'v74: closing it reports gameplay start again', await ap.evaluate(() => window.__gp));
   await actx.close();
+  // v74: in Basic Launch CrazyGames gives no ads, so the button goes away after the first failed try
+  const fctx2 = await browser.newContext({ viewport: { width: 1280, height: 820 } });
+  await fctx2.route(LB + '/**', handle); await fctx2.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await fctx2.route('https://sdk.crazygames.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.CrazyGames={SDK:{init:async()=>{},game:{loadingStop(){},gameplayStart(){},gameplayStop(){}},ad:{requestAd(t,cb){setTimeout(()=>cb.adError&&cb.adError({code:"adsDisabled"}),50)}}}};' }));
+  const fp2 = await fctx2.newPage(); fp2.on('pageerror', x => errors.push('ads2: ' + x.message));
+  await fp2.goto(url + 'dist/portal-crazygames/'); await firstPlay(fp2, 'Basic Bakery');
+  await fp2.addStyleTag({ content: '#introOv{display:none!important}' });
+  await fp2.waitForSelector('#adBtn:not([hidden])', { timeout: 10000 }).catch(() => {});
+  await fp2.click('#adBtn').catch(() => {}); await fp2.waitForTimeout(600);
+  check(!(await fp2.isVisible('#adBtn')), 'v74: without ads (Basic Launch) the ad button hides after the first try');
+  await fctx2.close();
   check(!(await a.isVisible('#adBtn')), 'the normal game shows no ads');
 
   await d.click('#setClose').catch(() => {});
